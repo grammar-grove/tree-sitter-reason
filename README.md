@@ -1,24 +1,36 @@
-# reason grammar for Tree-sitter
+# tree-sitter-reason
 
-This repository contains a parser definition of the [reason](https://reason-lang.org/) language for the [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) parser generator tool.
+[![CI](https://github.com/grammar-grove/tree-sitter-reason/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-reason/actions/workflows/ci.yml)
 
-Athough Tree-sitter has many applications, the main intent of this parser is powering the [`nvim-treesitter-reason`](https://github.com/danielo515/nvim-tree-sitter-reason/) NeoVim plugin which may be used to improve development experience in the NeoVim + reason combo.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Reason, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-Queries for text objects are also included which help you to navigate, select, and modify reason code syntactically. For NeoVim, the [`nvim-treesitter-textobjects`](https://github.com/nvim-treesitter/nvim-treesitter-textobjects) plugin is required to use Tree-sitter text objects.
+## Origin
 
-## Installation
+Forked from [danielo515/tree-sitter-reason](https://github.com/danielo515/tree-sitter-reason) and detached from its fork network. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-- If you want reason Tree-sitter in NeoVim, refer to [`nvim-treesitter-reason`](https://github.com/danielo515/nvim-tree-sitter-reason/) installation notes;
-- If you want it for other purposes, you probably know what to do.
+## Use
 
-## Contributing
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-Contributions are welcome. Here’s how you can help:
+## Develop
 
-🙂 Provide a minimal reason snippet which produces an `(ERROR)` node or otherwise incorrect syntax tree. Open a new issue providing this snippet and the resulting syntax tree. You can use the following command to see the syntax tree:
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
-```bash
-yarn tree-sitter parse /path/to/your/snippet.res
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-🤩 Add a failing test case for a snippet which is valid reason but produces an incorrect syntax tree. Fix the `grammar.js`. Make sure nothing is broken: `make test test_wild` shows 100% test success. Open a pull request.
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained.

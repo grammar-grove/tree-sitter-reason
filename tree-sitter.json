@@ -1,0 +1,22 @@
+{
+  "grammars": [
+    {
+      "name": "reason",
+      "camelcase": "Reason",
+      "scope": "source.reason",
+      "path": ".",
+      "file-types": ["re", "rei"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "reason"
+    }
+  ],
+  "metadata": {
+    "version": "1.2.1",
+    "license": "MIT",
+    "description": "Reason grammar for tree-sitter",
+    "links": { "repository": "https://github.com/grammar-grove/tree-sitter-reason" }
+  }
+}
