@@ -80,6 +80,8 @@
 
 [
  "[@"
+ "[@@"
+ "[@@@"
  (decorator_identifier)
  "]"
 ] @annotation
@@ -126,6 +128,7 @@
 [
   "exception"
   "try"
+  "catch"
 ] @exception
 
 (call_expression

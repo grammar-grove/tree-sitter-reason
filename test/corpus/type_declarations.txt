@@ -8,8 +8,10 @@ type \"type"
 ---
 
 (source_file
- (type_declaration (type_identifier))
- (type_declaration (type_identifier)))
+  (type_declaration
+    (type_identifier))
+  (type_declaration
+    (type_identifier)))
 
 ===========================================
 Export
@@ -20,8 +22,8 @@ export type t
 ---
 
 (source_file
- (type_declaration (type_identifier)))
-
+  (type_declaration
+    (type_identifier)))
 
 ===========================================
 Alias
@@ -35,7 +37,9 @@ type t = Foo.Bar.qux
   (type_declaration
     (type_identifier)
     (type_identifier_path
-      (module_identifier) (module_identifier) (type_identifier))))
+      (module_identifier)
+      (module_identifier)
+      (type_identifier))))
 
 ===========================================
 Private
@@ -45,7 +49,10 @@ type t = private string
 
 ---
 
-(source_file (type_declaration (type_identifier) (type_identifier)))
+(source_file
+  (type_declaration
+    (type_identifier)
+    (type_identifier)))
 
 ===========================================
 Tuple type
@@ -58,7 +65,10 @@ type t = (int, string, float)
 (source_file
   (type_declaration
     (type_identifier)
-    (tuple_type (type_identifier) (type_identifier) (type_identifier))))
+    (tuple_type
+      (type_identifier)
+      (type_identifier)
+      (type_identifier))))
 
 ===========================================
 Record type
@@ -83,19 +93,30 @@ type t = {
     (type_identifier)
     (record_type
       (record_type_field
-        (property_identifier) (type_annotation (type_identifier)))
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))
       (record_type_field
-        (property_identifier) (type_annotation (type_identifier)))
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))
       (record_type_field
         (decorator
           (decorator_identifier)
-          (decorator_arguments (string (string_fragment))))
+          (decorator_arguments
+            (string
+              (string_fragment))))
         (property_identifier)
-        (type_annotation (type_identifier)))
+        (type_annotation
+          (type_identifier)))
       (record_type_field
-        (property_identifier) (type_annotation (type_identifier)))
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))
       (record_type_field
-        (property_identifier) (type_annotation (type_identifier))))))
+        (property_identifier)
+        (type_annotation
+          (type_identifier))))))
 
 ===========================================
 Extensible Variant
@@ -145,29 +166,43 @@ type t =
   (type_declaration
     (type_identifier)
     (variant_type
-      (variant_declaration (variant_identifier))
       (variant_declaration
-        (decorator (decorator_identifier) (decorator_arguments (string (string_fragment))))
         (variant_identifier))
       (variant_declaration
-        (variant_identifier) (variant_parameters (type_identifier)))
+        (decorator
+          (decorator_identifier)
+          (decorator_arguments
+            (string
+              (string_fragment))))
+        (variant_identifier))
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (type_identifier)))
       (variant_declaration
         (variant_identifier)
         (variant_parameters
           (record_type
             (record_type_field
-              (property_identifier) (type_annotation (type_identifier)))
+              (property_identifier)
+              (type_annotation
+                (type_identifier)))
             (record_type_field
-              (property_identifier) (type_annotation (type_identifier))))))
-      (variant_declaration
-        (variant_identifier)
-        (variant_parameters
-          (module_pack_type (module_identifier))))
+              (property_identifier)
+              (type_annotation
+                (type_identifier))))))
       (variant_declaration
         (variant_identifier)
         (variant_parameters
           (module_pack_type
-            (type_identifier_path (module_identifier) (type_identifier))))))))
+            (module_identifier))))
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (module_pack_type
+            (type_identifier_path
+              (module_identifier)
+              (type_identifier))))))))
 
 ===========================================
 Annotated variant
@@ -183,8 +218,10 @@ type rec t = Any('a): t
     (variant_type
       (variant_declaration
         (variant_identifier)
-        (variant_parameters (type_identifier))
-        (type_annotation (type_identifier))))))
+        (variant_parameters
+          (type_identifier))
+        (type_annotation
+          (type_identifier))))))
 
 ===========================================
 Polyvar
@@ -201,7 +238,7 @@ type t = [>
   ]
 
 
-type foo<'a> = [> `Blue | `DeepBlue | `LightBlue ] as 'a
+type foo('a) = [> `Blue | `DeepBlue | `LightBlue ] as 'a
 
 ---
 
@@ -209,22 +246,42 @@ type foo<'a> = [> `Blue | `DeepBlue | `LightBlue ] as 'a
   (type_declaration
     (type_identifier)
     (polyvar_type
-      (polyvar_declaration (polyvar_identifier))
       (polyvar_declaration
-        (polyvar_identifier) (polyvar_parameters (type_identifier)))
-      (polyvar_declaration (polyvar_identifier (polyvar_string (string_fragment))))
-      (polyvar_declaration (polyvar_identifier (polyvar_string (string_fragment))))
-      (polyvar_declaration (polyvar_identifier))
-      (polyvar_declaration (decorator (decorator_identifier) (decorator_arguments (string (string_fragment)))) (polyvar_identifier))
-      (polyvar_declaration (type_identifier))))
-
+        (polyvar_identifier))
+      (polyvar_declaration
+        (polyvar_identifier)
+        (polyvar_parameters
+          (type_identifier)))
+      (polyvar_declaration
+        (polyvar_identifier
+          (polyvar_string
+            (string_fragment))))
+      (polyvar_declaration
+        (polyvar_identifier
+          (polyvar_string
+            (string_fragment))))
+      (polyvar_declaration
+        (polyvar_identifier))
+      (polyvar_declaration
+        (decorator
+          (decorator_identifier)
+          (decorator_arguments
+            (string
+              (string_fragment))))
+        (polyvar_identifier))
+      (polyvar_declaration
+        (type_identifier))))
   (type_declaration
     (type_identifier)
-    (type_parameters (type_identifier))
+    (type_parameters
+      (type_identifier))
     (polyvar_type
-      (polyvar_declaration (polyvar_identifier))
-      (polyvar_declaration (polyvar_identifier))
-      (polyvar_declaration (polyvar_identifier))
+      (polyvar_declaration
+        (polyvar_identifier))
+      (polyvar_declaration
+        (polyvar_identifier))
+      (polyvar_declaration
+        (polyvar_identifier))
       (type_identifier))))
 
 ===========================================
@@ -242,31 +299,41 @@ type fooD = (~arg1: t1, ~arg2: t2=?, unit) => float
   (type_declaration
     (type_identifier)
     (function_type
-      (function_type_parameters (type_identifier))
-      (type_identifier)))
-  (type_declaration
-    (type_identifier)
-    (function_type
-      (function_type_parameters (parameter (type_identifier)))
+      (function_type_parameters
+        (type_identifier))
       (type_identifier)))
   (type_declaration
     (type_identifier)
     (function_type
       (function_type_parameters
-        (parameter (type_identifier))
-        (parameter (type_identifier)))
+        (parameter
+          (type_identifier)))
       (type_identifier)))
   (type_declaration
     (type_identifier)
     (function_type
       (function_type_parameters
-        (parameter (labeled_parameter
-          (value_identifier)
-          (type_annotation (type_identifier))))
-        (parameter (labeled_parameter
-          (value_identifier)
-          (type_annotation (type_identifier))))
-        (parameter (unit_type)))
+        (parameter
+          (type_identifier))
+        (parameter
+          (type_identifier)))
+      (type_identifier)))
+  (type_declaration
+    (type_identifier)
+    (function_type
+      (function_type_parameters
+        (parameter
+          (labeled_parameter
+            (value_identifier)
+            (type_annotation
+              (type_identifier))))
+        (parameter
+          (labeled_parameter
+            (value_identifier)
+            (type_annotation
+              (type_identifier))))
+        (parameter
+          (unit_type)))
       (type_identifier))))
 
 ===========================================
@@ -294,13 +361,23 @@ type t = {
   (type_declaration
     (type_identifier)
     (object_type
-      (field (property_identifier (string_fragment)) (type_identifier))))
+      (field
+        (property_identifier
+          (string_fragment))
+        (type_identifier))))
   (type_declaration
     (type_identifier)
     (object_type
-      (field (property_identifier (string_fragment)) (type_identifier))
-      (field (property_identifier (string_fragment)) (type_identifier))
-      (field (type_identifier)))))
+      (field
+        (property_identifier
+          (string_fragment))
+        (type_identifier))
+      (field
+        (property_identifier
+          (string_fragment))
+        (type_identifier))
+      (field
+        (type_identifier)))))
 
 ===========================================
 Generic
@@ -313,10 +390,18 @@ type t('a, 'b) = (array('a), array('b))
 (source_file
   (type_declaration
     (type_identifier)
-    (type_parameters (type_identifier) (type_identifier))
+    (type_parameters
+      (type_identifier)
+      (type_identifier))
     (tuple_type
-      (generic_type (type_identifier) (type_arguments (type_identifier)))
-      (generic_type (type_identifier) (type_arguments (type_identifier))))))
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier)))
+      (generic_type
+        (type_identifier)
+        (type_arguments
+          (type_identifier))))))
 
 ===========================================
 Recursive
@@ -327,7 +412,9 @@ type rec t = t
 ---
 
 (source_file
-  (type_declaration (type_identifier) (type_identifier)))
+  (type_declaration
+    (type_identifier)
+    (type_identifier)))
 
 ===========================================
 Decorated
@@ -344,24 +431,31 @@ type person = {[@meth] "say": (string, string) => unit}
 
 (source_file
   (decorated
-    (decorator (decorator_identifier) (decorator_arguments (value_identifier)))
+    (decorator
+      (decorator_identifier)
+      (decorator_arguments
+        (value_identifier)))
     (type_declaration
       (type_identifier)
       (record_type
         (record_type_field
           (property_identifier)
-          (type_annotation (type_identifier))))))
-
+          (type_annotation
+            (type_identifier))))))
   (type_declaration
     (type_identifier)
     (object_type
       (field
-        (decorator (decorator_identifier))
-        (property_identifier (string_fragment))
+        (decorator
+          (decorator_identifier))
+        (property_identifier
+          (string_fragment))
         (function_type
           (function_type_parameters
-            (parameter (type_identifier))
-            (parameter (type_identifier)))
+            (parameter
+              (type_identifier))
+            (parameter
+              (type_identifier)))
           (unit_type))))))
 
 ===========================================
@@ -396,7 +490,6 @@ and teacher = {
               (type_arguments
                 (type_identifier)))))))))
 
-
 ===========================================
 Labled function with uncurried
 ===========================================
@@ -430,7 +523,9 @@ type t(-'a)
 (source_file
   (type_declaration
     (type_identifier)
-    (type_parameters (type_identifier)))
+    (type_parameters
+      (type_identifier)))
   (type_declaration
     (type_identifier)
-    (type_parameters (type_identifier))))
+    (type_parameters
+      (type_identifier))))

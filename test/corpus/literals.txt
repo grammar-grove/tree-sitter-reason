@@ -8,8 +8,10 @@ false
 ---
 
 (source_file
-  (expression_statement (true))
-  (expression_statement (false)))
+  (expression_statement
+    (true))
+  (expression_statement
+    (false)))
 
 ============================================
 Numbers
@@ -44,31 +46,56 @@ Numbers
 ---
 
 (source_file
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number))
-  (expression_statement (number)))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number))
+  (expression_statement
+    (number)))
 
 ==========================================
 Strings containing comment-like content
@@ -81,9 +108,15 @@ Strings containing comment-like content
 
 (source_file
   (expression_statement
-    (string (string_fragment) (escape_sequence) (string_fragment)))
+    (string
+      (string_fragment)
+      (escape_sequence)
+      (string_fragment)))
   (expression_statement
-    (string (string_fragment) (escape_sequence) (string_fragment))))
+    (string
+      (string_fragment)
+      (escape_sequence)
+      (string_fragment))))
 
 ==========================================
 Quote escaping
@@ -97,11 +130,20 @@ Quote escaping
 ---
 
 (source_file
-  (expression_statement (string))
-  (expression_statement (string (escape_sequence)))
   (expression_statement
-    (string (string_fragment) (escape_sequence) (string_fragment)))
-  (expression_statement (string (string_fragment))))
+    (string))
+  (expression_statement
+    (string
+      (escape_sequence)))
+  (expression_statement
+    (string
+      (string_fragment)
+      (escape_sequence)
+      (string_fragment)))
+  (expression_statement
+    (string
+      (string_fragment))))
+
 ============================================
 Template string alone
 ============================================
@@ -112,10 +154,12 @@ Template string alone
 ---
 
 (source_file
-  (expression_statement (template_string 
-                          (template_substitution 
-                            (call_expression (value_identifier) (arguments))))
-                        ))
+  (expression_statement
+    (template_string
+      (template_substitution
+        (call_expression
+          (value_identifier)
+          (arguments))))))
 
 ============================================
 Template strings
@@ -137,14 +181,27 @@ The caller should either handle this error, or expect that exit code.|js};
 ---
 
 (source_file
-  (expression_statement (template_string))
-  (expression_statement (template_string))
-  (expression_statement (template_string))
-  (expression_statement (template_string
-    (template_substitution (call_expression (value_identifier) (arguments (string (string_fragment)))))
-    (template_substitution (value_identifier))))
-  (expression_statement (template_string))
-  (expression_statement (template_string (escape_sequence))))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string
+      (template_substitution
+        (call_expression
+          (value_identifier)
+          (arguments
+            (string
+              (string_fragment)))))
+      (template_substitution
+        (value_identifier))))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string
+      (escape_sequence))))
 
 ============================================
 Template strings subsitution multi-line
@@ -159,14 +216,16 @@ Template strings subsitution multi-line
 ---
 
 (source_file
-  (expression_statement (template_string
-    (template_substitution
-      (binary_expression (number) (number)))
-    (template_substitution
-      (binary_expression (number) (number))))))
-
-
-
+  (expression_statement
+    (template_string
+      (template_substitution
+        (binary_expression
+          (number)
+          (number)))
+      (template_substitution
+        (binary_expression
+          (number)
+          (number))))))
 
 ============================================
 Javascript strings
@@ -177,7 +236,8 @@ Javascript strings
 ---
 
 (source_file
-  (expression_statement (template_string)))
+  (expression_statement
+    (template_string)))
 
 ============================================
 Tricky template strings
@@ -192,11 +252,16 @@ Tricky template strings
 ---
 
 (source_file
-  (expression_statement (template_string))
-  (expression_statement (template_string))
-  (expression_statement (template_string))
-  (expression_statement (template_string))
-  (expression_statement (template_string)))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string))
+  (expression_statement
+    (template_string)))
 
 ============================================
 Characters
@@ -210,11 +275,18 @@ Characters
 ---
 
 (source_file
-  (expression_statement (character))
-  (expression_statement (character (escape_sequence)))
-  (expression_statement (character (escape_sequence)))
-  (expression_statement (character))
-  (expression_statement (character)))
+  (expression_statement
+    (character))
+  (expression_statement
+    (character
+      (escape_sequence)))
+  (expression_statement
+    (character
+      (escape_sequence)))
+  (expression_statement
+    (character))
+  (expression_statement
+    (character)))
 
 ============================================
 Polyvars
@@ -230,12 +302,23 @@ Polyvars
 
 (source_file
   (expression_statement
-    (polyvar (polyvar_identifier)))
+    (polyvar
+      (polyvar_identifier)))
   (expression_statement
-    (polyvar (polyvar_identifier) (arguments (number))))
+    (polyvar
+      (polyvar_identifier)
+      (arguments
+        (number))))
   (expression_statement
-    (polyvar (polyvar_identifier (polyvar_string (string_fragment)))))
+    (polyvar
+      (polyvar_identifier
+        (polyvar_string
+          (string_fragment)))))
   (expression_statement
-    (polyvar (polyvar_identifier (polyvar_string (string_fragment)))))
+    (polyvar
+      (polyvar_identifier
+        (polyvar_string
+          (string_fragment)))))
   (expression_statement
-    (polyvar (polyvar_identifier))))
+    (polyvar
+      (polyvar_identifier))))

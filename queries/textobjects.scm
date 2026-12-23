@@ -104,4 +104,3 @@
   . (_) @parameter.inner
   . ","? @_polyvar_parameters_end
   (#make-range! "parameter.outer" @parameter.inner @_polyvar_parameters_end))
-

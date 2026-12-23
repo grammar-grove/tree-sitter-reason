@@ -12,11 +12,14 @@ foo(bar, [@this] (me, amount) => set(me, amount))
       (value_identifier)
       (arguments
         (value_identifier)
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (function
           (formal_parameters
-            (parameter (value_identifier))
-            (parameter (value_identifier)))
+            (parameter
+              (value_identifier))
+            (parameter
+              (value_identifier)))
           (call_expression
             (value_identifier)
             (arguments
@@ -40,29 +43,36 @@ let onResult = () => [@doesNotRaise] Belt.Array.getExn([||], 0)
     (value_identifier)
     (call_expression
       (parenthesized_expression
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (value_identifier_path
-          (module_identifier) (value_identifier)))
+          (module_identifier)
+          (value_identifier)))
       (arguments
         (number)
         (character))))
-
   (let_binding
     (value_identifier)
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (call_expression
-      (value_identifier_path (module_identifier) (value_identifier))
+      (value_identifier_path
+        (module_identifier)
+        (value_identifier))
       (arguments
         (number)
         (character))))
-
   (let_binding
     (value_identifier)
     (function
       (formal_parameters)
-      (decorator (decorator_identifier))
+      (decorator
+        (decorator_identifier))
       (call_expression
-        (value_identifier_path (module_identifier) (module_identifier) (value_identifier))
+        (value_identifier_path
+          (module_identifier)
+          (module_identifier)
+          (value_identifier))
         (arguments
           (array)
           (number))))))
@@ -85,16 +95,32 @@ and bar = {bar: int}
 
 (source_file
   (decorated
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (type_declaration
       (type_identifier)
-      (record_type (record_type_field (property_identifier) (type_annotation (type_identifier))))
+      (record_type
+        (record_type_field
+          (property_identifier)
+          (type_annotation
+            (type_identifier))))
       (type_declaration
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (type_identifier)
-        (record_type (record_type_field (property_identifier) (type_annotation (type_identifier)))))
+        (record_type
+          (record_type_field
+            (property_identifier)
+            (type_annotation
+              (type_identifier)))))
       (type_declaration
-        (decorator (decorator_identifier))
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (type_identifier)
-        (record_type (record_type_field (property_identifier) (type_annotation (type_identifier))))))))
+        (record_type
+          (record_type_field
+            (property_identifier)
+            (type_annotation
+              (type_identifier))))))))

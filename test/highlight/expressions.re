@@ -11,7 +11,7 @@ foo->bar == +x +. 1.0
 switch foo {
 // <- conditional
 | [1, x, ...rest] =>
-//^ type
+//^ punctuation.bracket
 // ^ number
 //    ^ parameter
 //        ^ punctuation.special
@@ -19,14 +19,14 @@ switch foo {
 //                ^ punctuation.special
   42
 | [1, 2, ...[ b, ..._ ] as rest] => rest
-//                   ^ parameter
+//                  ^ parameter
 //                                ^ variable
 | exception Js.Exn.Error(_) => 99
 //^ exception
 }
 
 switch bar {
-| #...Mod.t => 33
+| `...Mod.t => 33
 //^ constant
 }
 
@@ -52,6 +52,6 @@ try {
 
 
 let c = [a, ...[b]]
-//          ^ type
+//          ^ punctuation.special
 //           ^ variable
 //                      ^ variable

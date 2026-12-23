@@ -1,0 +1,133 @@
+===========================================
+Quoted strings
+===========================================
+
+let a = {js|one|js};
+let b = {j|hello $name|j};
+let c = {json|null|json};
+let d = {js||js};
+let e = {js|a || b|js};
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (template_string))
+  (let_binding
+    (value_identifier)
+    (template_string
+      (template_substitution
+        (value_identifier))))
+  (let_binding
+    (value_identifier)
+    (template_string))
+  (let_binding
+    (value_identifier)
+    (template_string))
+  (let_binding
+    (value_identifier)
+    (template_string)))
+
+===========================================
+Record punning is not a quoted string
+===========================================
+
+let r = {j};
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (block
+      (expression_statement
+        (value_identifier)))))
+
+===========================================
+Line comment at end of file without newline
+===========================================
+
+let x = 1;
+// trailing
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (number))
+  (comment))
+
+===========================================
+Newline before and continues the definition
+===========================================
+
+let rec even = n => n == 0 || odd(n - 1)
+and odd = n => n != 0 && even(n - 1);
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (function
+      parameter: (value_identifier)
+      body: (binary_expression
+        left: (binary_expression
+          left: (value_identifier)
+          right: (number))
+        right: (call_expression
+          function: (value_identifier)
+          arguments: (arguments
+            (binary_expression
+              left: (value_identifier)
+              right: (number))))))
+    (let_binding
+      (value_identifier)
+      (function
+        parameter: (value_identifier)
+        body: (binary_expression
+          left: (binary_expression
+            left: (value_identifier)
+            right: (number))
+          right: (call_expression
+            function: (value_identifier)
+            arguments: (arguments
+              (binary_expression
+                left: (value_identifier)
+                right: (number)))))))))
+
+===========================================
+Floating attribute
+===========================================
+
+[@@@warning "-27"];
+
+---
+
+(source_file
+  (decorator_statement
+    (decorator_identifier)
+    (decorator_arguments
+      (string
+        (string_fragment)))))
+
+===========================================
+Rec and nonrec types
+===========================================
+
+type rec a = list(a);
+type nonrec b = b;
+
+---
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_identifier)))

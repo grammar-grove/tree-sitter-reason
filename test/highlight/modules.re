@@ -1,8 +1,7 @@
 
-[@warning "-27"]
-//<- annotation
-//^annotation
-//        ^ string
+[@@@warning "-27"];
+//  ^ annotation
+//          ^ string
 
 include NumericCurve({
 // ^ include

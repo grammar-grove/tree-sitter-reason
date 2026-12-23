@@ -7,7 +7,8 @@ Unit
 ---
 
 (source_file
-  (expression_statement (unit)))
+  (expression_statement
+    (unit)))
 
 ===========================================
 Parenthesized expressions
@@ -21,13 +22,16 @@ Parenthesized expressions
 
 (source_file
   (expression_statement
-    (parenthesized_expression (number)))
+    (parenthesized_expression
+      (number)))
   (expression_statement
     (parenthesized_expression
       (number)
-      (type_annotation (type_identifier))))
+      (type_annotation
+        (type_identifier))))
   (expression_statement
-    (parenthesized_expression (unit))))
+    (parenthesized_expression
+      (unit))))
 
 ===========================================
 Nested identifiers
@@ -42,12 +46,14 @@ Foo.Bar.baz.qux
   (expression_statement
     (value_identifier_path
       (module_identifier)
-      (module_identifier) (value_identifier)))
+      (module_identifier)
+      (value_identifier)))
   (expression_statement
     (member_expression
       (value_identifier_path
         (module_identifier)
-        (module_identifier) (value_identifier))
+        (module_identifier)
+        (value_identifier))
       (property_identifier))))
 
 ===========================================
@@ -58,7 +64,9 @@ Escape identifiers
 
 ---
 
-(source_file (expression_statement (value_identifier)))
+(source_file
+  (expression_statement
+    (value_identifier)))
 
 ===========================================
 Tuple
@@ -71,9 +79,13 @@ Tuple
 
 (source_file
   (expression_statement
-    (tuple (number) (number)))
+    (tuple
+      (number)
+      (number)))
   (expression_statement
-    (tuple (number) (number))))
+    (tuple
+      (number)
+      (number))))
 
 ===========================================
 Call expression
@@ -104,17 +116,21 @@ f(raise)
   (expression_statement
     (call_expression
       function: (value_identifier)
-      arguments: (arguments (number) (number))))
+      arguments: (arguments
+        (number)
+        (number))))
   (expression_statement
     (call_expression
       function: (value_identifier)
       arguments: (arguments
         (number)
-        (type_annotation (type_identifier))
+        (type_annotation
+          (type_identifier))
         (labeled_argument
           label: (value_identifier)
           value: (number)
-          type: (type_annotation (type_identifier))))))
+          type: (type_annotation
+            (type_identifier))))))
   (expression_statement
     (call_expression
       function: (value_identifier)
@@ -138,7 +154,9 @@ f(raise)
   (expression_statement
     (call_expression
       function: (value_identifier)
-      arguments: (arguments (uncurry) (number))))
+      arguments: (arguments
+        (uncurry)
+        (number))))
   (expression_statement
     (call_expression
       function: (value_identifier)
@@ -158,12 +176,15 @@ f(raise)
       arguments: (arguments
         (number)
         (block
-          (open_statement (module_identifier))
-          (expression_statement (value_identifier)))
+          (open_statement
+            (module_identifier))
+          (expression_statement
+            (value_identifier)))
         (labeled_argument
           label: (value_identifier)
-          value: (block (expression_statement (number)))))))
-
+          value: (block
+            (expression_statement
+              (number)))))))
   (expression_statement
     (call_expression
       function: (value_identifier)
@@ -195,22 +216,31 @@ foo->{
 ---
 
 (source_file
- (expression_statement
+  (expression_statement
     (pipe_expression
-      (pipe_expression (value_identifier) (value_identifier))
+      (pipe_expression
+        (value_identifier)
+        (value_identifier))
       (value_identifier)))
- (expression_statement
+  (expression_statement
     (pipe_expression
-      (pipe_expression (value_identifier) (value_identifier))
+      (pipe_expression
+        (value_identifier)
+        (value_identifier))
       (value_identifier)))
   (expression_statement
     (pipe_expression
       (call_expression
         (pipe_expression
           (value_identifier)
-          (value_identifier_path (module_identifier) (value_identifier)))
-        (arguments (value_identifier)))
-      (value_identifier_path (module_identifier) (value_identifier))))
+          (value_identifier_path
+            (module_identifier)
+            (value_identifier)))
+        (arguments
+          (value_identifier)))
+      (value_identifier_path
+        (module_identifier)
+        (value_identifier))))
   (expression_statement
     (pipe_expression
       (number)
@@ -229,13 +259,17 @@ foo->{
       (parenthesized_expression
         (function
           (value_identifier)
-          (binary_expression (value_identifier) (number))))))
+          (binary_expression
+            (value_identifier)
+            (number))))))
   (expression_statement
     (pipe_expression
       (value_identifier)
       (block
-        (open_statement (module_identifier))
-        (expression_statement (value_identifier))))))
+        (open_statement
+          (module_identifier))
+        (expression_statement
+          (value_identifier))))))
 
 ===========================================
 Record
@@ -262,40 +296,61 @@ Record
 (source_file
   (expression_statement
     (record
-      (spread_element (value_identifier))
-      (record_field (property_identifier) (number))
-      (record_field (property_identifier) (string (string_fragment)))
-      (record_field (property_identifier))))
-  (expression_statement
-    (record
-      (record_field (property_identifier))
-      (record_field (property_identifier))
-      (record_field (property_identifier))))
+      (spread_element
+        (value_identifier))
+      (record_field
+        (property_identifier)
+        (number))
+      (record_field
+        (property_identifier)
+        (string
+          (string_fragment)))
+      (record_field
+        (property_identifier))))
   (expression_statement
     (record
       (record_field
-        (property_identifier (module_identifier) (value_identifier))
+        (property_identifier))
+      (record_field
+        (property_identifier))
+      (record_field
+        (property_identifier))))
+  (expression_statement
+    (record
+      (record_field
+        (property_identifier
+          (module_identifier)
+          (value_identifier))
         (number))))
   (expression_statement
     (record
       (record_field
-        (property_identifier (module_identifier) (value_identifier))
+        (property_identifier
+          (module_identifier)
+          (value_identifier))
         (number))
       (record_field
         (property_identifier)
-        (string (string_fragment)))))
+        (string
+          (string_fragment)))))
   (expression_statement
     (record
       (record_field
         (property_identifier)
-        (variant (variant_identifier)))
-      (record_field (property_identifier))
+        (variant
+          (variant_identifier)))
+      (record_field
+        (property_identifier))
       (record_field
         (property_identifier)
         (parenthesized_expression
-          (variant (variant_identifier))
-          (type_annotation (type_identifier))))))
-  (expression_statement (record (property_identifier))))
+          (variant
+            (variant_identifier))
+          (type_annotation
+            (type_identifier))))))
+  (expression_statement
+    (record
+      (property_identifier))))
 
 ===========================================
 Object
@@ -316,18 +371,26 @@ Object
   (expression_statement
     (object
       (field
-        (property_identifier (string_fragment))
+        (property_identifier
+          (string_fragment))
         (number))
       (field
-        (property_identifier (string_fragment))
-        (string (string_fragment)))
-    ))
+        (property_identifier
+          (string_fragment))
+        (string
+          (string_fragment)))))
   (expression_statement
-    (object (field
-      (property_identifier (string_fragment)) (number))))
+    (object
+      (field
+        (property_identifier
+          (string_fragment))
+        (number))))
   (expression_statement
-    (object (field
-      (property_identifier (string_fragment)) (number))))
+    (object
+      (field
+        (property_identifier
+          (string_fragment))
+        (number))))
   (expression_statement
     (object)))
 
@@ -361,23 +424,39 @@ if predicateA {
   (expression_statement
     (if_expression
       (value_identifier)
-      (block (expression_statement (value_identifier)))))
+      (block
+        (expression_statement
+          (value_identifier)))))
   (expression_statement
     (if_expression
       (value_identifier)
-      (block (expression_statement (value_identifier)))
-      (else_clause (block (expression_statement (value_identifier))))))
+      (block
+        (expression_statement
+          (value_identifier)))
+      (else_clause
+        (block
+          (expression_statement
+            (value_identifier))))))
   (expression_statement
     (if_expression
       (value_identifier)
-      (block (expression_statement (value_identifier)))
+      (block
+        (expression_statement
+          (value_identifier)))
       (else_if_clause
         (value_identifier)
-        (block (expression_statement (value_identifier))))
+        (block
+          (expression_statement
+            (value_identifier))))
       (else_if_clause
         (value_identifier)
-        (block (expression_statement (value_identifier))))
-      (else_clause (block (expression_statement (value_identifier)))))))
+        (block
+          (expression_statement
+            (value_identifier))))
+      (else_clause
+        (block
+          (expression_statement
+            (value_identifier)))))))
 
 ===========================================
 Switch of literals
@@ -399,14 +478,20 @@ switch foo {
       (switch_match
         (number)
         (number)
-        (expression_statement (string (string_fragment))))
+        (expression_statement
+          (string
+            (string_fragment))))
       (switch_match
         (value_identifier)
-        (let_binding (value_identifier) (string (string_fragment)))
+        (let_binding
+          (value_identifier)
+          (string
+            (string_fragment)))
         (expression_statement
           (binary_expression
             (value_identifier)
-            (string (string_fragment))))))))
+            (string
+              (string_fragment))))))))
 
 ===========================================
 Switch of variants
@@ -428,18 +513,22 @@ switch foo {
           (variant_identifier)
           (formal_parameters
             (value_identifier)
-            (as_aliasing (value_identifier)
-            (type_annotation (type_identifier)))
+            (as_aliasing
+              (value_identifier)
+              (type_annotation
+                (type_identifier)))
             (record_pattern
               (value_identifier)
               (value_identifier))))
-        (expression_statement (value_identifier)))
+        (expression_statement
+          (value_identifier)))
       (switch_match
         (variant_pattern
           (nested_variant_identifier
             (module_identifier)
             (variant_identifier)))
-        (expression_statement (number))))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of polyvars
@@ -458,25 +547,33 @@ switch foo {
     (switch_expression
       (value_identifier)
       (switch_match
-        (polyvar_pattern (polyvar_identifier))
-        (expression_statement (number)))
+        (polyvar_pattern
+          (polyvar_identifier))
+        (expression_statement
+          (number)))
       (switch_match
         (polyvar_pattern
           (polyvar_identifier)
           (formal_parameters
             (value_identifier)
-            (as_aliasing (value_identifier)
-            (type_annotation (type_identifier)))
+            (as_aliasing
+              (value_identifier)
+              (type_annotation
+                (type_identifier)))
             (number)))
-        (as_aliasing (value_identifier))
-        (expression_statement (number)))
+        (as_aliasing
+          (value_identifier))
+        (expression_statement
+          (number)))
       (switch_match
         (polyvar_type_pattern
           (type_identifier_path
             (module_identifier)
             (type_identifier)))
-            (as_aliasing (value_identifier))
-        (expression_statement (number))))))
+        (as_aliasing
+          (value_identifier))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of vars
@@ -498,17 +595,26 @@ switch foo {
         (value_identifier)
         (switch_pattern_condition
           (binary_expression
-            (binary_expression (value_identifier) (number))
-            (binary_expression (value_identifier) (number))))
-        (expression_statement (value_identifier)))
+            (binary_expression
+              (value_identifier)
+              (number))
+            (binary_expression
+              (value_identifier)
+              (number))))
+        (expression_statement
+          (value_identifier)))
       (switch_match
         (value_identifier)
         (switch_pattern_condition
-          (binary_expression (value_identifier) (number)))
-        (expression_statement (value_identifier)))
+          (binary_expression
+            (value_identifier)
+            (number)))
+        (expression_statement
+          (value_identifier)))
       (switch_match
         (value_identifier)
-        (expression_statement (number))))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of tuples
@@ -525,22 +631,37 @@ switch (foo, bar) {
 (source_file
   (expression_statement
     (switch_expression
-      (tuple (value_identifier) (value_identifier))
+      (tuple
+        (value_identifier)
+        (value_identifier))
       (switch_match
         (tuple_pattern
-          (tuple_item_pattern (number))
-          (tuple_item_pattern (number) (as_aliasing (value_identifier))))
-        (expression_statement (number)))
+          (tuple_item_pattern
+            (number))
+          (tuple_item_pattern
+            (number)
+            (as_aliasing
+              (value_identifier))))
+        (expression_statement
+          (number)))
       (switch_match
         (tuple_pattern
-          (tuple_item_pattern (variant_pattern (variant_identifier)))
-          (tuple_item_pattern (polyvar_type_pattern (type_identifier))))
-        (expression_statement (number)))
+          (tuple_item_pattern
+            (variant_pattern
+              (variant_identifier)))
+          (tuple_item_pattern
+            (polyvar_type_pattern
+              (type_identifier))))
+        (expression_statement
+          (number)))
       (switch_match
         (tuple_pattern
-          (tuple_item_pattern (value_identifier))
-          (tuple_item_pattern (value_identifier)))
-        (expression_statement (number))))))
+          (tuple_item_pattern
+            (value_identifier))
+          (tuple_item_pattern
+            (value_identifier)))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of mixed tuples
@@ -560,13 +681,18 @@ switch tuple {
       (switch_match
         (tuple_pattern
           (tuple_item_pattern
-            (variant_pattern (variant_identifier))
-            (variant_pattern (variant_identifier)))
-          (tuple_item_pattern (number)))
-        (expression_statement (number)))
-    (switch_match
-      (value_identifier)
-      (expression_statement (number))))))
+            (variant_pattern
+              (variant_identifier))
+            (variant_pattern
+              (variant_identifier)))
+          (tuple_item_pattern
+            (number)))
+        (expression_statement
+          (number)))
+      (switch_match
+        (value_identifier)
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of record patterns
@@ -594,9 +720,12 @@ switch person {
           (formal_parameters
             (record_pattern
               (value_identifier)
-              (string (string_fragment))
-              (string (string_fragment)))))
-        (expression_statement (number)))
+              (string
+                (string_fragment))
+              (string
+                (string_fragment)))))
+        (expression_statement
+          (number)))
       (switch_match
         (variant_pattern
           (variant_identifier)
@@ -609,25 +738,32 @@ switch person {
               (value_identifier)
               (variant_pattern
                 (variant_identifier)
-                (formal_parameters (value_identifier)))
+                (formal_parameters
+                  (value_identifier)))
               (variant_pattern
                 (variant_identifier)
-                (formal_parameters (value_identifier))))))
-        (expression_statement (number)))
+                (formal_parameters
+                  (value_identifier))))))
+        (expression_statement
+          (number)))
       (switch_match
         (variant_pattern
           (variant_identifier)
           (formal_parameters
             (record_pattern
               (value_identifier)
-              (variant_pattern (variant_identifier)))))
-        (expression_statement (number)))
+              (variant_pattern
+                (variant_identifier)))))
+        (expression_statement
+          (number)))
       (switch_match
         (variant_pattern
           (variant_identifier)
           (formal_parameters
-            (record_pattern (value_identifier))))
-        (expression_statement (number))))))
+            (record_pattern
+              (value_identifier))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of lists
@@ -650,18 +786,30 @@ switch foo {
       (switch_match
         (list_pattern
           (value_identifier)
-          (as_aliasing (value_identifier))
-          (spread_pattern (value_identifier)))
-        (expression_statement (number)))
+          (as_aliasing
+            (value_identifier))
+          (spread_pattern
+            (value_identifier)))
+        (expression_statement
+          (number)))
       (switch_match
-        (list_pattern (number) (number) (value_identifier))
-        (expression_statement (number)))
+        (list_pattern
+          (number)
+          (number)
+          (value_identifier))
+        (expression_statement
+          (number)))
       (switch_match
-        (list_pattern (number))
-        (expression_statement (number)))
+        (list_pattern
+          (number))
+        (expression_statement
+          (number)))
       (switch_match
-        (list_pattern (spread_pattern (value_identifier)))
-        (expression_statement (number)))
+        (list_pattern
+          (spread_pattern
+            (value_identifier)))
+        (expression_statement
+          (number)))
       (switch_match
         (list_pattern
           (number)
@@ -669,9 +817,12 @@ switch foo {
           (spread_pattern
             (list_pattern
               (value_identifier)
-              (spread_pattern (value_identifier))))
-          (as_aliasing (value_identifier)))
-        (expression_statement (value_identifier))))))
+              (spread_pattern
+                (value_identifier))))
+          (as_aliasing
+            (value_identifier)))
+        (expression_statement
+          (value_identifier))))))
 
 ===========================================
 Switch of arrays
@@ -692,21 +843,32 @@ switch foo {
     (switch_expression
       (value_identifier)
       (switch_match
-        (array_pattern (value_identifier) (spread_pattern (value_identifier)))
-        (expression_statement (number)))
+        (array_pattern
+          (value_identifier)
+          (spread_pattern
+            (value_identifier)))
+        (expression_statement
+          (number)))
       (switch_match
         (array_pattern
           (number)
           (number)
-          (as_aliasing (value_identifier))
+          (as_aliasing
+            (value_identifier))
           (value_identifier))
-        (expression_statement (number)))
+        (expression_statement
+          (number)))
       (switch_match
-        (array_pattern (number))
-        (expression_statement (number)))
+        (array_pattern
+          (number))
+        (expression_statement
+          (number)))
       (switch_match
-        (array_pattern (spread_pattern (value_identifier)))
-        (expression_statement (number))))))
+        (array_pattern
+          (spread_pattern
+            (value_identifier)))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch of statements
@@ -769,14 +931,25 @@ switch parseExn(str) {
 (source_file
   (expression_statement
     (switch_expression
-      (call_expression (value_identifier) (arguments (value_identifier)))
-      (switch_match (value_identifier) (expression_statement (number)))
+      (call_expression
+        (value_identifier)
+        (arguments
+          (value_identifier)))
+      (switch_match
+        (value_identifier)
+        (expression_statement
+          (number)))
       (switch_match
         (exception
           (variant_pattern
-            (nested_variant_identifier (module_identifier) (module_identifier) (variant_identifier))
-            (formal_parameters (value_identifier))))
-        (expression_statement (number))))))
+            (nested_variant_identifier
+              (module_identifier)
+              (module_identifier)
+              (variant_identifier))
+            (formal_parameters
+              (value_identifier))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch block
@@ -792,12 +965,16 @@ switch { open Mod; foo() } {
   (expression_statement
     (switch_expression
       (block
-        (open_statement (module_identifier))
+        (open_statement
+          (module_identifier))
         (expression_statement
-          (call_expression (value_identifier) (arguments))))
+          (call_expression
+            (value_identifier)
+            (arguments))))
       (switch_match
         (value_identifier)
-        (expression_statement (number))))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch parenthesized
@@ -818,24 +995,39 @@ switch n {
       (switch_match
         (number)
         (number)
-        (expression_statement (number)))
+        (expression_statement
+          (number)))
       (switch_match
         (value_identifier)
-        (switch_pattern_condition (binary_expression (value_identifier) (number)))
+        (switch_pattern_condition
+          (binary_expression
+            (value_identifier)
+            (number)))
         (value_identifier)
-        (switch_pattern_condition (binary_expression (value_identifier) (number)))
+        (switch_pattern_condition
+          (binary_expression
+            (value_identifier)
+            (number)))
         (number)
         (value_identifier)
-        (switch_pattern_condition (binary_expression (value_identifier) (number)))
-        (expression_statement (value_identifier)))
+        (switch_pattern_condition
+          (binary_expression
+            (value_identifier)
+            (number)))
+        (expression_statement
+          (value_identifier)))
       (switch_match
         (variant_pattern
           (variant_identifier)
           (formal_parameters
-            (variant_pattern (variant_identifier))
-            (variant_pattern (variant_identifier))
-            (variant_pattern (variant_identifier))))
-          (expression_statement (number))))))
+            (variant_pattern
+              (variant_identifier))
+            (variant_pattern
+              (variant_identifier))
+            (variant_pattern
+              (variant_identifier))))
+        (expression_statement
+          (number))))))
 
 ===========================================
 Switch ranges
@@ -851,7 +1043,11 @@ switch c {
   (expression_statement
     (switch_expression
       (value_identifier)
-      (switch_match (character) (character) (expression_statement (number))))))
+      (switch_match
+        (character)
+        (character)
+        (expression_statement
+          (number))))))
 
 ===========================================
 Math operators
@@ -866,17 +1062,22 @@ Math operators
 (source_file
   (expression_statement
     (binary_expression
-      (unary_expression (number))
-      (binary_expression (number) (number)))
-  )
+      (unary_expression
+        (number))
+      (binary_expression
+        (number)
+        (number))))
   (expression_statement
     (binary_expression
-      (unary_expression (number))
-      (binary_expression (number) (number)))
-  )
+      (unary_expression
+        (number))
+      (binary_expression
+        (number)
+        (number))))
   (expression_statement
-    (binary_expression (number) (number)))
-  )
+    (binary_expression
+      (number)
+      (number))))
 
 ============================================
 Boolean operators
@@ -889,15 +1090,26 @@ i && j;
 ---
 
 (source_file
-  (expression_statement (binary_expression (value_identifier) (value_identifier)))
-  (expression_statement (binary_expression (value_identifier) (value_identifier)))
-  (expression_statement (binary_expression
+  (expression_statement
     (binary_expression
-      (unary_expression (value_identifier))
-      (unary_expression (value_identifier)))
+      (value_identifier)
+      (value_identifier)))
+  (expression_statement
     (binary_expression
-      (unary_expression (value_identifier))
-      (unary_expression (value_identifier))))))
+      (value_identifier)
+      (value_identifier)))
+  (expression_statement
+    (binary_expression
+      (binary_expression
+        (unary_expression
+          (value_identifier))
+        (unary_expression
+          (value_identifier)))
+      (binary_expression
+        (unary_expression
+          (value_identifier))
+        (unary_expression
+          (value_identifier))))))
 
 ============================================
 String operators
@@ -909,10 +1121,16 @@ s1 ++ s2 ++ s3
 ---
 
 (source_file
-  (expression_statement (binary_expression (value_identifier) (value_identifier)))
-  (expression_statement (binary_expression
-    (binary_expression (value_identifier) (value_identifier))
-    (value_identifier))))
+  (expression_statement
+    (binary_expression
+      (value_identifier)
+      (value_identifier)))
+  (expression_statement
+    (binary_expression
+      (binary_expression
+        (value_identifier)
+        (value_identifier))
+      (value_identifier))))
 
 ============================================
 Coercion operator
@@ -922,7 +1140,11 @@ value :> newType
 
 ---
 
-(source_file (expression_statement (coercion_expression (value_identifier) (type_identifier))))
+(source_file
+  (expression_statement
+    (coercion_expression
+      (value_identifier)
+      (type_identifier))))
 
 ==============================================
 Ternaries
@@ -937,10 +1159,16 @@ condition
 ---
 
 (source_file
-  (expression_statement (ternary_expression
-    (value_identifier) (value_identifier) (value_identifier)))
-  (expression_statement (ternary_expression
-    (value_identifier) (value_identifier) (value_identifier))))
+  (expression_statement
+    (ternary_expression
+      (value_identifier)
+      (value_identifier)
+      (value_identifier)))
+  (expression_statement
+    (ternary_expression
+      (value_identifier)
+      (value_identifier)
+      (value_identifier))))
 
 ============================================
 Arrays
@@ -958,10 +1186,19 @@ Arrays
 ---
 
 (source_file
-  (expression_statement (array))
-  (expression_statement (array (number)))
-  (expression_statement (array (number) (number)))
-  (expression_statement (array (number) (number))))
+  (expression_statement
+    (array))
+  (expression_statement
+    (array
+      (number)))
+  (expression_statement
+    (array
+      (number)
+      (number)))
+  (expression_statement
+    (array
+      (number)
+      (number))))
 
 ============================================
 Lists
@@ -981,12 +1218,30 @@ Lists
 ---
 
 (source_file
-  (expression_statement (list))
-  (expression_statement (list (number)))
-  (expression_statement (list (number)))
-  (expression_statement (list (number) (number)))
-  (expression_statement (list (number) (number) (spread_element (value_identifier))))
-  (expression_statement (list (spread_element (value_identifier)) (number) (number))))
+  (expression_statement
+    (list))
+  (expression_statement
+    (list
+      (number)))
+  (expression_statement
+    (list
+      (number)))
+  (expression_statement
+    (list
+      (number)
+      (number)))
+  (expression_statement
+    (list
+      (number)
+      (number)
+      (spread_element
+        (value_identifier))))
+  (expression_statement
+    (list
+      (spread_element
+        (value_identifier))
+      (number)
+      (number))))
 
 ============================================
 Member expressions
@@ -1000,7 +1255,9 @@ foo.ModuleName.bar
 (source_file
   (expression_statement
     (member_expression
-      (member_expression (value_identifier) (property_identifier))
+      (member_expression
+        (value_identifier)
+        (property_identifier))
       (property_identifier)))
   (expression_statement
     (member_expression
@@ -1018,9 +1275,15 @@ myObj["foo"]
 ---
 
 (source_file
-  (expression_statement (subscript_expression (value_identifier) (number)))
   (expression_statement
-    (subscript_expression (value_identifier) (string (string_fragment)))))
+    (subscript_expression
+      (value_identifier)
+      (number)))
+  (expression_statement
+    (subscript_expression
+      (value_identifier)
+      (string
+        (string_fragment)))))
 
 ============================================
 Variants
@@ -1035,29 +1298,43 @@ Foo((Obj.magic(v): string))
 ---
 
 (source_file
-  (expression_statement (variant (variant_identifier)))
-  (expression_statement (variant (variant_identifier) (arguments (number))))
+  (expression_statement
+    (variant
+      (variant_identifier)))
+  (expression_statement
+    (variant
+      (variant_identifier)
+      (arguments
+        (number))))
   (expression_statement
     (variant
       (variant_identifier)
       (arguments
         (number)
-        (type_annotation (type_identifier)))))
+        (type_annotation
+          (type_identifier)))))
   (expression_statement
     (variant
       (variant_identifier)
       (arguments
         (value_identifier)
-        (record (record_field (property_identifier) (number))))))
+        (record
+          (record_field
+            (property_identifier)
+            (number))))))
   (expression_statement
     (variant
       (variant_identifier)
       (arguments
         (parenthesized_expression
           (call_expression
-            (value_identifier_path (module_identifier) (value_identifier))
-            (arguments (value_identifier)))
-          (type_annotation (type_identifier)))))))
+            (value_identifier_path
+              (module_identifier)
+              (value_identifier))
+            (arguments
+              (value_identifier)))
+          (type_annotation
+            (type_identifier)))))))
 
 ============================================
 Extensions simple
@@ -1085,8 +1362,8 @@ Extensions simple
       (extension_identifier)
       (expression_statement
         (string
-        (raw_js
-          (string_fragment)))))))
+          (raw_js
+            (string_fragment)))))))
 
 ============================================
 Extensions with code
@@ -1105,8 +1382,10 @@ Extensions with code
         (value_identifier)
         (function
           parameters: (formal_parameters
-            (parameter (value_identifier))
-            (parameter (value_identifier)))
+            (parameter
+              (value_identifier))
+            (parameter
+              (value_identifier)))
           body: (binary_expression
             left: (value_identifier)
             right: (value_identifier))))))
@@ -1135,12 +1414,12 @@ let x = [%raw {js|
 
 (source_file
   (let_binding
-      (value_identifier)
-        (extension_expression
-          (extension_identifier)
-          (expression_statement
-            (template_string
-              (raw_js))))))
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (template_string
+          (raw_js))))))
 
 ============================================
 Extensions
@@ -1168,23 +1447,19 @@ module Test = [%graphql {js|
 
 (source_file
   (let_binding
-      (value_identifier)
-        (extension_expression
-          (extension_identifier)
-          (expression_statement
-            (template_string
-              (raw_js
-                (escape_sequence)
-                (escape_sequence))))))
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (template_string
+          (raw_js)))))
   (let_binding
-      (value_identifier)
-        (extension_expression
-          (extension_identifier)
-          (expression_statement
-            (template_string
-              (raw_js
-                (escape_sequence)
-                (escape_sequence))))))
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (template_string
+          (raw_js)))))
   (module_declaration
     name: (module_identifier)
     definition: (extension_expression
@@ -1209,16 +1484,18 @@ raise(InvalidInput,)
       arguments: (arguments
         (variant
           (variant_identifier)
-        (arguments
-          (record
-            (record_field
-              (property_identifier)
-              (string (string_fragment)))))))))
+          (arguments
+            (record
+              (record_field
+                (property_identifier)
+                (string
+                  (string_fragment)))))))))
   (expression_statement
     (call_expression
       function: (value_identifier)
       arguments: (arguments
-        (variant (variant_identifier))))))
+        (variant
+          (variant_identifier))))))
 
 ===========================================
 Assert expression
@@ -1232,7 +1509,8 @@ let f = () => assert false
 
 (source_file
   (expression_statement
-    (assert_expression (false)))
+    (assert_expression
+      (false)))
   (expression_statement
     (assert_expression
       (block
@@ -1244,7 +1522,8 @@ let f = () => assert false
     (value_identifier)
     (function
       (formal_parameters)
-      (assert_expression (false)))))
+      (assert_expression
+        (false)))))
 
 ============================================
 Try-catch
@@ -1271,8 +1550,16 @@ try switch foo() {
 (source_file
   (expression_statement
     (try_expression
-      (block (expression_statement (call_expression (value_identifier) (arguments))))
-      (switch_match (variant_pattern (variant_identifier)) (expression_statement (number)))
+      (block
+        (expression_statement
+          (call_expression
+            (value_identifier)
+            (arguments))))
+      (switch_match
+        (variant_pattern
+          (variant_identifier))
+        (expression_statement
+          (number)))
       (switch_match
         (variant_pattern
           (variant_identifier)
@@ -1280,24 +1567,50 @@ try switch foo() {
             (record_pattern
               (value_identifier)
               (value_identifier))))
-        (expression_statement (number)))
+        (expression_statement
+          (number)))
       (switch_match
         (variant_pattern
-          (nested_variant_identifier (module_identifier) (module_identifier) (variant_identifier))
-          (formal_parameters (value_identifier)))
-        (expression_statement (number)))))
+          (nested_variant_identifier
+            (module_identifier)
+            (module_identifier)
+            (variant_identifier))
+          (formal_parameters
+            (value_identifier)))
+        (expression_statement
+          (number)))))
   (expression_statement
     (try_expression
       (switch_expression
-        (call_expression (value_identifier) (arguments))
-        (switch_match (number) (expression_statement (string (string_fragment))))
-        (switch_match (number) (expression_statement (string (string_fragment))))
-        (switch_match (value_identifier) (expression_statement (string (string_fragment)))))
+        (call_expression
+          (value_identifier)
+          (arguments))
+        (switch_match
+          (number)
+          (expression_statement
+            (string
+              (string_fragment))))
+        (switch_match
+          (number)
+          (expression_statement
+            (string
+              (string_fragment))))
+        (switch_match
+          (value_identifier)
+          (expression_statement
+            (string
+              (string_fragment)))))
       (switch_match
         (variant_pattern
-          (nested_variant_identifier (module_identifier) (module_identifier) (variant_identifier))
-          (formal_parameters (value_identifier)))
-        (expression_statement (string (string_fragment)))))))
+          (nested_variant_identifier
+            (module_identifier)
+            (module_identifier)
+            (variant_identifier))
+          (formal_parameters
+            (value_identifier)))
+        (expression_statement
+          (string
+            (string_fragment)))))))
 
 ===========================================
 Mutation expressions
@@ -1312,15 +1625,22 @@ foo.bar := qux
 (source_file
   (expression_statement
     (mutation_expression
-      (subscript_expression (value_identifier) (string (string_fragment)))
+      (subscript_expression
+        (value_identifier)
+        (string
+          (string_fragment)))
       (value_identifier)))
   (expression_statement
     (mutation_expression
-      (member_expression (value_identifier) (property_identifier))
+      (member_expression
+        (value_identifier)
+        (property_identifier))
       (value_identifier)))
   (expression_statement
     (mutation_expression
-      (member_expression (value_identifier) (property_identifier))
+      (member_expression
+        (value_identifier)
+        (property_identifier))
       (value_identifier))))
 
 ===========================================
@@ -1346,8 +1666,11 @@ for x in 1 downto 3 {
       (block
         (expression_statement
           (call_expression
-            (value_identifier_path (module_identifier) (value_identifier))
-            (arguments (value_identifier)))))))
+            (value_identifier_path
+              (module_identifier)
+              (value_identifier))
+            (arguments
+              (value_identifier)))))))
   (expression_statement
     (for_expression
       (value_identifier)
@@ -1356,8 +1679,11 @@ for x in 1 downto 3 {
       (block
         (expression_statement
           (call_expression
-            (value_identifier_path (module_identifier) (value_identifier))
-            (arguments (value_identifier))))))))
+            (value_identifier_path
+              (module_identifier)
+              (value_identifier))
+            (arguments
+              (value_identifier))))))))
 
 ===========================================
 While loop
@@ -1376,8 +1702,12 @@ while true {
       (block
         (expression_statement
           (call_expression
-            (value_identifier_path (module_identifier) (value_identifier))
-            (arguments (string (string_fragment)))))))))
+            (value_identifier_path
+              (module_identifier)
+              (value_identifier))
+            (arguments
+              (string
+                (string_fragment)))))))))
 
 ===========================================
 Await expression
@@ -1391,14 +1721,19 @@ await foo->bar + 5
 
 (source_file
   (expression_statement
-    (await_expression (value_identifier)))
+    (await_expression
+      (value_identifier)))
   (expression_statement
     (await_expression
-      (call_expression (value_identifier) (arguments))))
+      (call_expression
+        (value_identifier)
+        (arguments))))
   (expression_statement
     (binary_expression
       (await_expression
-        (pipe_expression (value_identifier) (value_identifier)))
+        (pipe_expression
+          (value_identifier)
+          (value_identifier)))
       (number))))
 
 ===========================================

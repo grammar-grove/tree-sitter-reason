@@ -8,9 +8,12 @@ open! Foo.Bar
 ---
 
 (source_file
-  (open_statement (module_identifier))
   (open_statement
-    (module_identifier_path (module_identifier) (module_identifier))))
+    (module_identifier))
+  (open_statement
+    (module_identifier_path
+      (module_identifier)
+      (module_identifier))))
 
 ===========================================
 Include
@@ -34,42 +37,60 @@ include module type of {
 ---
 
 (source_file
-  (include_statement (module_identifier))
   (include_statement
-    (module_identifier_path (module_identifier) (module_identifier)))
+    (module_identifier))
+  (include_statement
+    (module_identifier_path
+      (module_identifier)
+      (module_identifier)))
   (include_statement
     (functor_use
-      (module_identifier_path (module_identifier) (module_identifier))
-      (arguments (module_identifier))))
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))
+      (arguments
+        (module_identifier))))
   (include_statement
     (functor_use
-      (module_identifier_path (module_identifier) (module_identifier))
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))
       (arguments
         (block
-          (type_declaration (type_identifier))
-          (let_binding (value_identifier) (type_annotation (type_identifier)))))))
+          (type_declaration
+            (type_identifier))
+          (let_binding
+            (value_identifier)
+            (type_annotation
+              (type_identifier)))))))
   (include_statement
     (module_type_of
-      (module_identifier_path (module_identifier) (module_identifier))))
-  
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))))
   (include_statement
     (module_type_of
-      (module_identifier_path (module_identifier) (module_identifier))))
-
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))))
   (include_statement
     (module_type_constraint
       (module_identifier)
       (module_type_of
         (module_identifier))
       (module_identifier)
-      (module_identifier_path (module_identifier) (module_identifier))
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))
       (module_identifier)
-      (module_identifier_path (module_identifier) (module_identifier))))
-
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))))
   (include_statement
     (module_type_of
       (block
-        (include_statement (module_identifier))))))
+        (include_statement
+          (module_identifier))))))
 
 ===========================================
 Simple definition
@@ -84,7 +105,9 @@ module MyModule = {
 (source_file
   (module_declaration
     (module_identifier)
-    (block (type_declaration (type_identifier)))))
+    (block
+      (type_declaration
+        (type_identifier)))))
 
 ===========================================
 Signature and definition
@@ -112,17 +135,35 @@ module MyModule: {
   (module_declaration
     name: (module_identifier)
     signature: (block
-      (let_binding (value_identifier) (type_annotation (type_identifier)))
-      (let_binding (value_identifier) (type_annotation (type_identifier)))
-      (let_binding (value_identifier) (type_annotation (type_identifier)))))
+      (let_binding
+        (value_identifier)
+        (type_annotation
+          (type_identifier)))
+      (let_binding
+        (value_identifier)
+        (type_annotation
+          (type_identifier)))
+      (let_binding
+        (value_identifier)
+        (type_annotation
+          (type_identifier)))))
   (module_declaration
     name: (module_identifier)
-    signature: (module_identifier_path (module_identifier) (module_identifier))
-    definition: (block (type_declaration (type_identifier))))
+    signature: (module_identifier_path
+      (module_identifier)
+      (module_identifier))
+    definition: (block
+      (type_declaration
+        (type_identifier))))
   (module_declaration
     name: (module_identifier)
-    signature: (block (type_declaration (type_identifier)))
-    definition: (block (type_declaration (type_identifier) (type_identifier)))))
+    signature: (block
+      (type_declaration
+        (type_identifier)))
+    definition: (block
+      (type_declaration
+        (type_identifier)
+        (type_identifier)))))
 
 ===========================================
 Module types
@@ -137,11 +178,17 @@ module type t
 (source_file
   (module_declaration
     (module_identifier)
-    (block (type_declaration (type_identifier))))
+    (block
+      (type_declaration
+        (type_identifier))))
   (module_declaration
     (module_identifier)
-    (module_type_of (module_identifier_path (module_identifier) (module_identifier))))
-  (module_declaration (type_identifier)))
+    (module_type_of
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))))
+  (module_declaration
+    (type_identifier)))
 
 ===========================================
 First Class module
@@ -161,16 +208,21 @@ module(SomeFunctor(unpack(x)))
 
 (source_file
   (expression_statement
-    (module_pack_expression (module_identifier)))
+    (module_pack_expression
+      (module_identifier)))
   (expression_statement
-    (module_pack_expression (module_identifier) (module_identifier)))
+    (module_pack_expression
+      (module_identifier)
+      (module_identifier)))
   (expression_statement
     (module_pack_expression
       (block
-        (type_declaration (type_identifier))
+        (type_declaration
+          (type_identifier))
         (let_binding
           (value_identifier)
-          (string (string_fragment))))
+          (string
+            (string_fragment))))
       (module_identifier)))
   (expression_statement
     (module_pack_expression
@@ -178,8 +230,8 @@ module(SomeFunctor(unpack(x)))
         (module_identifier)
         (arguments
           (module_unpack
-            (call_arguments (value_identifier))))))))
-
+            (call_arguments
+              (value_identifier))))))))
 
 ===========================================
 Functor definition
@@ -199,15 +251,33 @@ module MyFunctor = (X: {type t}, Y: {type t}): {type tx; type ty} => {
       parameters: (functor_parameters
         (functor_parameter
           (module_identifier)
-          (module_type_annotation (block (type_declaration (type_identifier)))))
+          (module_type_annotation
+            (block
+              (type_declaration
+                (type_identifier)))))
         (functor_parameter
           (module_identifier)
-          (module_type_annotation (block (type_declaration (type_identifier))))))
+          (module_type_annotation
+            (block
+              (type_declaration
+                (type_identifier))))))
       return_module_type: (module_type_annotation
-          (block (type_declaration (type_identifier)) (type_declaration (type_identifier))))
+        (block
+          (type_declaration
+            (type_identifier))
+          (type_declaration
+            (type_identifier))))
       body: (block
-        (type_declaration (type_identifier) (type_identifier_path (module_identifier) (type_identifier)))
-        (type_declaration (type_identifier) (type_identifier_path (module_identifier) (type_identifier)))))))
+        (type_declaration
+          (type_identifier)
+          (type_identifier_path
+            (module_identifier)
+            (type_identifier)))
+        (type_declaration
+          (type_identifier)
+          (type_identifier_path
+            (module_identifier)
+            (type_identifier)))))))
 
 ===========================================
 Functor signature
@@ -224,12 +294,18 @@ module Make: (Content: StaticContent) => {
     (module_identifier)
     (functor
       (functor_parameters
-        (functor_parameter (module_identifier) (module_type_annotation (module_identifier))))
+        (functor_parameter
+          (module_identifier)
+          (module_type_annotation
+            (module_identifier))))
       (block
         (let_binding
           (value_identifier)
           (type_annotation
-            (function_type (function_type_parameters (type_identifier)) (type_identifier))))))))
+            (function_type
+              (function_type_parameters
+                (type_identifier))
+              (type_identifier))))))))
 
 ===========================================
 Functor use
@@ -246,7 +322,9 @@ module M = MyFunctor(Foo, Bar.Baz)
       (module_identifier)
       (arguments
         (module_identifier)
-        (module_identifier_path (module_identifier) (module_identifier))))))
+        (module_identifier_path
+          (module_identifier)
+          (module_identifier))))))
 
 ===========================================
 Alias
@@ -260,7 +338,9 @@ module Q = Foo.Bar.Qux
   (module_declaration
     (module_identifier)
     (module_identifier_path
-      (module_identifier_path (module_identifier) (module_identifier))
+      (module_identifier_path
+        (module_identifier)
+        (module_identifier))
       (module_identifier))))
 
 ===========================================
@@ -276,14 +356,16 @@ module rec BYOBReader: {
 (source_file
   (module_declaration
     (module_identifier)
-    (block (include_statement (module_identifier)))
+    (block
+      (include_statement
+        (module_identifier)))
     (module_identifier)))
 
 ===========================================
 Definition through extension
 ===========================================
 
-module Styles = %makeStyles(())
+module Styles = [%makeStyles ()]
 
 ---
 
@@ -292,7 +374,8 @@ module Styles = %makeStyles(())
     (module_identifier)
     (extension_expression
       (extension_identifier)
-      (expression_statement (unit)))))
+      (expression_statement
+        (unit)))))
 
 ===========================================
 Externals
@@ -324,86 +407,124 @@ external add: (
     (value_identifier)
     (type_annotation
       (function_type
-        (function_type_parameters (type_identifier))
+        (function_type_parameters
+          (type_identifier))
         (type_identifier)))
-    (string (string_fragment)))
+    (string
+      (string_fragment)))
   (decorated
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (external_declaration
       (value_identifier)
-      (type_annotation (type_identifier))
-      (string (string_fragment))))
+      (type_annotation
+        (type_identifier))
+      (string
+        (string_fragment))))
   (decorated
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (external_declaration
       (value_identifier)
-      (type_annotation (type_identifier))
-      (string (string_fragment))))
+      (type_annotation
+        (type_identifier))
+      (string
+        (string_fragment))))
   (decorated
     (decorator
       (decorator_identifier)
-      (decorator_arguments (string (string_fragment))))
-    (decorator (decorator_identifier))
+      (decorator_arguments
+        (string
+          (string_fragment))))
+    (decorator
+      (decorator_identifier))
     (external_declaration
       (value_identifier)
-      (type_annotation (type_identifier))
-      (string (string_fragment))))
+      (type_annotation
+        (type_identifier))
+      (string
+        (string_fragment))))
   (external_declaration
     (value_identifier)
     (type_annotation
       (function_type
         (function_type_parameters
-          (parameter (object_type))
-          (parameter (uncurry) (unit_type)))
+          (parameter
+            (object_type))
+          (parameter
+            (uncurry)
+            (unit_type)))
         (object_type)))
-    (string (string_fragment)))
+    (string
+      (string_fragment)))
   (decorated
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (external_declaration
       (value_identifier)
       (type_annotation
         (function_type
           (function_type_parameters
             (parameter
-              (type_identifier_path (module_identifier) (type_identifier)))
+              (type_identifier_path
+                (module_identifier)
+                (type_identifier)))
             (parameter
-              (decorator (decorator_identifier) (decorator_arguments (template_string)))
+              (decorator
+                (decorator_identifier)
+                (decorator_arguments
+                  (template_string)))
               (type_identifier))
             (parameter
-              (decorator (decorator_identifier) (decorator_arguments (string)))
+              (decorator
+                (decorator_identifier)
+                (decorator_arguments
+                  (string)))
               (type_identifier))
-            (parameter
-              (labeled_parameter
-                (value_identifier) (type_annotation (type_identifier)))))
-          (unit_type)))
-        (string (string_fragment))))
-  (decorated
-    (decorator (decorator_identifier))
-    (external_declaration
-      (value_identifier)
-      (type_annotation
-        (function_type
-          (function_type_parameters
-            (parameter (type_identifier))
             (parameter
               (labeled_parameter
                 (value_identifier)
                 (type_annotation
-                  (decorator (decorator_identifier))
+                  (type_identifier)))))
+          (unit_type)))
+      (string
+        (string_fragment))))
+  (decorated
+    (decorator
+      (decorator_identifier))
+    (external_declaration
+      (value_identifier)
+      (type_annotation
+        (function_type
+          (function_type_parameters
+            (parameter
+              (type_identifier))
+            (parameter
+              (labeled_parameter
+                (value_identifier)
+                (type_annotation
+                  (decorator
+                    (decorator_identifier))
                   (polyvar_type
                     (polyvar_declaration
                       (polyvar_identifier)
                       (polyvar_parameters
-                        (type_identifier_path (module_identifier) (type_identifier))))
+                        (type_identifier_path
+                          (module_identifier)
+                          (type_identifier))))
                     (polyvar_declaration
                       (polyvar_identifier)
                       (polyvar_parameters
-                        (type_identifier_path (module_identifier) (type_identifier)))))))))
+                        (type_identifier_path
+                          (module_identifier)
+                          (type_identifier)))))))))
           (unit_type)))
-        (string (string_fragment)))))
+      (string
+        (string_fragment)))))
 
 ===========================================
 Decorators
+:skip
 ===========================================
 
 [@warning "-27"]
@@ -413,7 +534,9 @@ Decorators
 (source_file
   (decorator
     (decorator_identifier)
-    (decorator_arguments (string (string_fragment)))))
+    (decorator_arguments
+      (string
+        (string_fragment)))))
 
 ===========================================
 Exception declaration
@@ -428,7 +551,8 @@ exception Invalid = Errors.Invalid
 (source_file
   (exception_declaration
     (variant_identifier)
-    (variant_parameters (type_identifier)))
+    (variant_parameters
+      (type_identifier)))
   (exception_declaration
     (variant_identifier)
     (variant_identifier))

@@ -13,13 +13,28 @@ export d = 5
 ---
 
 (source_file
-  (let_binding (value_identifier) (number))
-  (let_binding (value_identifier) (value_identifier))
-  (let_binding (value_identifier) (polyvar (polyvar_identifier)))
-  (let_binding (value_identifier) (number))
-  (let_binding (value_identifier) (value_identifier))
-  (let_binding (value_identifier) (value_identifier))
-  (let_binding (value_identifier) (number)))
+  (let_binding
+    (value_identifier)
+    (number))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (polyvar
+      (polyvar_identifier)))
+  (let_binding
+    (value_identifier)
+    (number))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (number)))
 
 ============================================
 Tuple destructuring
@@ -34,23 +49,34 @@ let (a, b, ()) = foo
 (source_file
   (let_binding
     (tuple_pattern
-      (tuple_item_pattern (value_identifier))
-      (tuple_item_pattern (value_identifier))
+      (tuple_item_pattern
+        (value_identifier))
+      (tuple_item_pattern
+        (value_identifier))
       (tuple_item_pattern
         (tuple_pattern
-          (tuple_item_pattern (value_identifier))
-          (tuple_item_pattern (value_identifier)))))
+          (tuple_item_pattern
+            (value_identifier))
+          (tuple_item_pattern
+            (value_identifier)))))
     (value_identifier))
   (let_binding
     (tuple_pattern
-       (tuple_item_pattern (value_identifier) (type_annotation (type_identifier)))
-       (tuple_item_pattern (value_identifier)))
+      (tuple_item_pattern
+        (value_identifier)
+        (type_annotation
+          (type_identifier)))
+      (tuple_item_pattern
+        (value_identifier)))
     (value_identifier))
   (let_binding
     (tuple_pattern
-      (tuple_item_pattern (value_identifier))
-      (tuple_item_pattern (value_identifier))
-      (tuple_item_pattern (unit)))
+      (tuple_item_pattern
+        (value_identifier))
+      (tuple_item_pattern
+        (value_identifier))
+      (tuple_item_pattern
+        (unit)))
     (value_identifier)))
 
 ============================================
@@ -65,7 +91,10 @@ let {Bar.Bar.bar: bar} = foo
 
 (source_file
   (let_binding
-    (record_pattern (value_identifier) (value_identifier)) (value_identifier))
+    (record_pattern
+      (value_identifier)
+      (value_identifier))
+    (value_identifier))
   (let_binding
     (record_pattern
       (value_identifier)
@@ -96,7 +125,6 @@ let [|bar, baz, _|] = foo
       (value_identifier)
       (value_identifier))
     (value_identifier))
-
   (let_binding
     (array_pattern
       (value_identifier)
@@ -116,9 +144,9 @@ let [head, ...tail] = foo
   (let_binding
     (list_pattern
       (value_identifier)
-      (spread_pattern (value_identifier)))
+      (spread_pattern
+        (value_identifier)))
     (value_identifier)))
-
 
 ============================================
 Block
@@ -135,8 +163,10 @@ let x = {
   (let_binding
     (value_identifier)
     (block
-      (expression_statement (number))
-      (expression_statement (number)))))
+      (expression_statement
+        (number))
+      (expression_statement
+        (number)))))
 
 ============================================
 Annotated
@@ -150,13 +180,15 @@ let b: 'a => unit = ignore
 (source_file
   (let_binding
     (value_identifier)
-    (type_annotation (type_identifier))
+    (type_annotation
+      (type_identifier))
     (number))
   (let_binding
     (value_identifier)
     (type_annotation
       (function_type
-        (function_type_parameters (type_identifier))
+        (function_type_parameters
+          (type_identifier))
         (unit_type)))
     (value_identifier)))
 
@@ -171,14 +203,14 @@ let rec foo = n => foo(n-1)
 (source_file
   (let_binding
     (value_identifier)
-      (function
+    (function
+      (value_identifier)
+      (call_expression
         (value_identifier)
-        (call_expression
-          (value_identifier)
-          (arguments
-            (binary_expression
-              (value_identifier)
-              (number)))))))
+        (arguments
+          (binary_expression
+            (value_identifier)
+            (number)))))))
 
 ============================================
 Unit
@@ -188,7 +220,10 @@ let () = noop
 
 ---
 
-(source_file (let_binding (unit) (value_identifier)))
+(source_file
+  (let_binding
+    (unit)
+    (value_identifier)))
 
 ============================================
 And (Primitives)
@@ -248,17 +283,21 @@ and b = c
 
 (source_file
   (decorated
-    (decorator (decorator_identifier))
+    (decorator
+      (decorator_identifier))
     (let_binding
       (value_identifier)
       (value_identifier)
       (let_binding
-        (decorator (decorator_identifier))
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (value_identifier)
         (value_identifier))
       (let_binding
-        (decorator (decorator_identifier))
+        (decorator
+          (decorator_identifier))
         (value_identifier)
         (number)))))
 
@@ -296,8 +335,8 @@ let {baz, _} = module(User.Inner)
     (record_pattern
       (value_identifier)
       (value_identifier))
-    (module_pack_expression (module_identifier)))
-
+    (module_pack_expression
+      (module_identifier)))
   (let_binding
     (record_pattern
       (value_identifier)
@@ -318,7 +357,8 @@ let foo = module(Bar)
 (source_file
   (let_binding
     (value_identifier)
-    (module_pack_expression (module_identifier))))
+    (module_pack_expression
+      (module_identifier))))
 
 ===========================================
 Unpacking module
@@ -330,5 +370,6 @@ let module(Bar) = foo
 
 (source_file
   (let_binding
-    (module_unpack_pattern (module_identifier))
+    (module_unpack_pattern
+      (module_identifier))
     (value_identifier)))

@@ -16,44 +16,68 @@ a => 1
 ---
 
 (source_file
-  (expression_statement (function
-    (value_identifier)
-    (number)))
-  (expression_statement (function
-    (formal_parameters)
-    (number)))
-  (expression_statement (function
-    (formal_parameters 
-      (parameter (value_identifier)) (parameter (value_identifier)))
-    (number)))
-  (expression_statement (function
-    (formal_parameters
-      (parameter (value_identifier))
-      (parameter (value_identifier)))
-    (block
-      (expression_statement (value_identifier)))))
-  (expression_statement (function
-    (formal_parameters
-      (parameter (value_identifier)))
-    (number)))
-  (expression_statement (function
-    (formal_parameters
-      (parameter (value_identifier)) (parameter (value_identifier)))
-    (number)))
-  (expression_statement (function
-    (formal_parameters (parameter (value_identifier)) (parameter (value_identifier)))
-    (number)))
-  (expression_statement (function
-    (formal_parameters
-      (parameter (value_identifier))
-      (parameter
-        (uncurry)
-        (value_identifier))
-      (parameter (value_identifier))
-      (parameter
-        (uncurry)
-        (value_identifier)))
-    (number))))
+  (expression_statement
+    (function
+      (value_identifier)
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters)
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (value_identifier)))
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (value_identifier)))
+      (block
+        (expression_statement
+          (value_identifier)))))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier)))
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (value_identifier)))
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (value_identifier)))
+      (number)))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (uncurry)
+          (value_identifier))
+        (parameter
+          (value_identifier))
+        (parameter
+          (uncurry)
+          (value_identifier)))
+      (number))))
 
 ===================================================
 Type annotations
@@ -67,9 +91,17 @@ Type annotations
   (expression_statement
     (function
       parameters: (formal_parameters
-        (parameter (value_identifier) (type_annotation (type_identifier)))
-        (parameter (labeled_parameter (value_identifier) (type_annotation (type_identifier)))))
-      return_type: (type_annotation (type_identifier))
+        (parameter
+          (value_identifier)
+          (type_annotation
+            (type_identifier)))
+        (parameter
+          (labeled_parameter
+            (value_identifier)
+            (type_annotation
+              (type_identifier)))))
+      return_type: (type_annotation
+        (type_identifier))
       body: (number))))
 
 ===================================================
@@ -85,11 +117,15 @@ let foo = (type a, x: 'a): a => x
     (value_identifier)
     (function
       (formal_parameters
-        (parameter (type_parameter (type_identifier)))
+        (parameter
+          (type_parameter
+            (type_identifier)))
         (parameter
           (value_identifier)
-          (type_annotation (type_identifier))))
-      (type_annotation (type_identifier))
+          (type_annotation
+            (type_identifier))))
+      (type_annotation
+        (type_identifier))
       (value_identifier))))
 
 ===================================================
@@ -107,7 +143,8 @@ Parameter defaults
         (parameter
           (labeled_parameter
             (value_identifier)
-            (type_annotation (type_identifier))
+            (type_annotation
+              (type_identifier))
             default_value: (number)))
         (parameter
           (labeled_parameter
@@ -115,12 +152,14 @@ Parameter defaults
             default_value: (number)))
         (parameter
           (labeled_parameter
-          (value_identifier)
-          (type_annotation (type_identifier))))
+            (value_identifier)
+            (type_annotation
+              (type_identifier))))
         (parameter
           (labeled_parameter
             (value_identifier)))
-        (parameter (unit)))
+        (parameter
+          (unit)))
       body: (number))))
 
 ===================================================
@@ -139,11 +178,12 @@ Parameter aliasing
         (parameter
           (labeled_parameter
             (value_identifier)
-            (as_aliasing (value_identifier)
-            (type_annotation (type_identifier)))
+            (as_aliasing
+              (value_identifier)
+              (type_annotation
+                (type_identifier)))
             (number))))
       (number)))
-  
   (expression_statement
     (function
       (formal_parameters
@@ -152,8 +192,10 @@ Parameter aliasing
             (value_identifier)
             (as_aliasing
               (tuple_pattern
-                (tuple_item_pattern (value_identifier))
-                (tuple_item_pattern (value_identifier)))))))
+                (tuple_item_pattern
+                  (value_identifier))
+                (tuple_item_pattern
+                  (value_identifier)))))))
       (value_identifier))))
 
 ===================================================
@@ -165,18 +207,19 @@ Record pattern
 ---
 
 (source_file
-  (expression_statement (function
-    (formal_parameters
-      (parameter
-        (record_pattern
-          (value_identifier)
-          (value_identifier)
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
           (record_pattern
             (value_identifier)
-            (value_identifier))
-          (value_identifier)
-          (value_identifier))))
-    (number))))
+            (value_identifier)
+            (record_pattern
+              (value_identifier)
+              (value_identifier))
+            (value_identifier)
+            (value_identifier))))
+      (number))))
 
 ===================================================
 Ref assignment as body
@@ -194,7 +237,8 @@ reactRef => myRef := Some(reactRef)
         (value_identifier)
         (variant
           (variant_identifier)
-          (arguments (value_identifier)))))))
+          (arguments
+            (value_identifier)))))))
 
 ===================================================
 Operator precendence
@@ -205,13 +249,18 @@ Operator precendence
 ---
 
 (source_file
-  (expression_statement (function
-    (formal_parameters (parameter (value_identifier)))
-    (binary_expression
-      (pipe_expression
-        (value_identifier)
-        (value_identifier_path (module_identifier) (value_identifier)))
-      (number)))))
+  (expression_statement
+    (function
+      (formal_parameters
+        (parameter
+          (value_identifier)))
+      (binary_expression
+        (pipe_expression
+          (value_identifier)
+          (value_identifier_path
+            (module_identifier)
+            (value_identifier)))
+        (number)))))
 
 ===================================================
 Async
@@ -223,4 +272,6 @@ async () => body
 
 (source_file
   (expression_statement
-    (function (formal_parameters) (value_identifier))))
+    (function
+      (formal_parameters)
+      (value_identifier))))
