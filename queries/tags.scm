@@ -19,6 +19,14 @@
 (exception_declaration
   (variant_identifier) @name) @definition.constructor
 
+;; `let%x name = …`: the extension name comes first
+(source_file
+  (let_binding
+    .
+    (extension_identifier)
+    .
+    (value_identifier) @name) @definition.variable)
+
 (external_declaration
   (value_identifier) @name) @definition.function
 

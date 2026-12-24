@@ -1,0 +1,230 @@
+===========================================
+Lines that continue an expression
+===========================================
+
+let total = width
+  / count
+  + offset
+  == limit;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (binary_expression
+      (binary_expression
+        (binary_expression
+          (value_identifier)
+          (value_identifier))
+        (value_identifier))
+      (value_identifier))))
+
+===========================================
+Local open
+===========================================
+
+let style = Style.[width(1), flex(a, b)];
+let point = Geometry.{x: 1, y};
+let sum = Ops.(a @ b);
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (local_open_expression
+      (module_identifier)
+      (list
+        (call_expression
+          (value_identifier)
+          (arguments
+            (number)))
+        (call_expression
+          (value_identifier)
+          (arguments
+            (value_identifier)
+            (value_identifier))))))
+  (let_binding
+    (value_identifier)
+    (local_open_expression
+      (module_identifier)
+      (record
+        (record_field
+          (property_identifier)
+          (number))
+        (record_field
+          (property_identifier)))))
+  (let_binding
+    (value_identifier)
+    (local_open_expression
+      (module_identifier)
+      (parenthesized_expression
+        (binary_expression
+          (value_identifier)
+          (value_identifier))))))
+
+===========================================
+First-class modules
+===========================================
+
+module Log = (val Logger.make("app"));
+let packed = (module Impl: Sig);
+let run = (module M: Sig) => M.go();
+
+---
+
+(source_file
+  (module_declaration
+    (module_identifier)
+    (module_unpack
+      (call_expression
+        (value_identifier_path
+          (module_identifier)
+          (value_identifier))
+        (arguments
+          (string
+            (string_fragment))))))
+  (let_binding
+    (value_identifier)
+    (module_pack_expression
+      (module_identifier)
+      (module_identifier)))
+  (let_binding
+    (value_identifier)
+    (function
+      (formal_parameters
+        (parameter
+          (module_unpack_pattern
+            (module_identifier)
+            (module_type_annotation
+              (module_identifier)))))
+      (call_expression
+        (value_identifier_path
+          (module_identifier)
+          (value_identifier))
+        (arguments)))))
+
+===========================================
+Operator names and extensions on keywords
+===========================================
+
+let (>>=) = bind;
+let (let.await) = map;
+let%hook (a, b) = state;
+let x = switch%lwt (p) { | _ => a mod b };
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (extension_identifier)
+    (tuple_pattern
+      (tuple_item_pattern
+        (value_identifier))
+      (tuple_item_pattern
+        (value_identifier)))
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (switch_expression
+      (extension_identifier)
+      (parenthesized_expression
+        (value_identifier))
+      (switch_match
+        (value_identifier)
+        (expression_statement
+          (binary_expression
+            (value_identifier)
+            (value_identifier)))))))
+
+===========================================
+Polymorphic annotations and re-exported types
+===========================================
+
+let id: type a. a => a = x => x;
+type t('a) = Belt.Option.t('a) = None | Some('a);
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (type_annotation
+      (polymorphic_type
+        (type_identifier)
+        (function_type
+          (function_type_parameters
+            (type_identifier))
+          (type_identifier))))
+    (function
+      (value_identifier)
+      (value_identifier)))
+  (type_declaration
+    (type_identifier)
+    (type_parameters
+      (type_identifier))
+    (generic_type
+      (type_identifier_path
+        (module_identifier)
+        (module_identifier)
+        (type_identifier))
+      (type_arguments
+        (type_identifier)))
+    (variant_type
+      (variant_declaration
+        (variant_identifier))
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (type_identifier))))))
+
+===========================================
+Attributes with payloads and on types
+===========================================
+
+[@deriving show({with_path: false})]
+type msg = Save([@opaque] Buffer.t);
+[@bs.send.pipe: t] external blur: unit = "";
+
+---
+
+(source_file
+  (decorated
+    (decorator
+      (decorator_identifier)
+      (decorator_arguments
+        (call_expression
+          (value_identifier)
+          (arguments
+            (record
+              (record_field
+                (property_identifier)
+                (false)))))))
+    (type_declaration
+      (type_identifier)
+      (variant_type
+        (variant_declaration
+          (variant_identifier)
+          (variant_parameters
+            (decorator
+              (decorator_identifier))
+            (type_identifier_path
+              (module_identifier)
+              (type_identifier)))))))
+  (decorated
+    (decorator
+      (decorator_identifier)
+      (decorator_arguments
+        (type_identifier)))
+    (external_declaration
+      (value_identifier)
+      (type_annotation
+        (unit_type))
+      (string))))

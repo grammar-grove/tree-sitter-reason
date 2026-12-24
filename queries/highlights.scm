@@ -116,6 +116,9 @@
   "await"
   "with"
   "unpack"
+  "val"
+  "pri"
+  "nonrec"
 ] @keyword
 
 [
@@ -173,6 +176,20 @@
   ":="
   "->"
   "|>"
+  "|."
+  "@"
+  "@@"
+  "mod"
+  "land"
+  "lor"
+  "lxor"
+  "lsl"
+  "lsr"
+  "asr"
+  "#="
+  "~-"
+  "~-."
+  "~."
   ":>"
   (uncurry)
 ] @operator

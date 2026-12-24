@@ -118,7 +118,8 @@ static bool scan_comment(TSLexer *lexer) {
     }
 }
 
-static bool scan_whitespace_and_comments(TSLexer *lexer) {
+// ~keep `slash` reports a consumed `/` that opened no comment: a division.
+static bool scan_whitespace_and_comments(TSLexer *lexer, bool *slash) {
     bool has_comments = false;
     while (!lexer->eof(lexer)) {
         // Once a comment is found, the subsequent whitespace should not be marked
@@ -126,11 +127,13 @@ static bool scan_whitespace_and_comments(TSLexer *lexer) {
         // marked so.
         bool skip_whitespace = !has_comments;
         scan_whitespace(lexer, skip_whitespace);
-        if (scan_comment(lexer)) {
-            has_comments = true;
-        } else {
+        if (lexer->lookahead != '/')
+            break;
+        if (!scan_comment(lexer)) {
+            *slash = true;
             break;
         }
+        has_comments = true;
     }
 
     return has_comments;
@@ -264,25 +267,66 @@ static bool scan_quoted_body(ScannerState *state, TSLexer *lexer) {
     }
 }
 
-static bool newline_continues_statement(TSLexer *lexer) {
-    if (lexer->lookahead == '-') {
+// ~keep Consumes `word` and reports whether it ends there.
+static bool scan_word(TSLexer *lexer, const char *word) {
+    for (; *word; ++word) {
+        if (lexer->lookahead != *word)
+            return false;
         advance(lexer);
-        return lexer->lookahead == '>';
     }
-    // ~keep Variant cases, ternaries and block closings continue the current
-    // statement.
-    if (lexer->lookahead == '|' || lexer->lookahead == '?' || lexer->lookahead == ':' ||
-        lexer->lookahead == '}')
+    return !iswalnum(lexer->lookahead) && lexer->lookahead != '_' && lexer->lookahead != '\'';
+}
+
+// ~keep Reason ends statements with `;`, so a line that starts with something that can only follow an
+// expression continues it.
+static bool newline_continues_statement(TSLexer *lexer) {
+    switch (lexer->lookahead) {
+    // ~keep Variant cases, ternaries, block closings and infix operators.
+    case '|':
+    case '?':
+    case ':':
+    case '}':
+    case '=':
+    case '*':
+    case '&':
+    case '@':
+    case '^':
+    case '>':
+    case ')':
+    case ']':
+    case ',':
         return true;
-    if (lexer->lookahead != 'a')
+    case '+':
+        advance(lexer);
+        // ~keep `+1` starts a statement; `++`, `+.` and `+ x` continue one.
+        return lexer->lookahead == '+' || lexer->lookahead == '.' || iswspace(lexer->lookahead);
+    case '-':
+        advance(lexer);
+        // ~keep `-1` and `-x` start a statement; `->` and `- x` continue one.
+        if (lexer->lookahead == '.') {
+            advance(lexer);
+        }
+        return lexer->lookahead == '>' || iswspace(lexer->lookahead);
+    case '<':
+        advance(lexer);
+        // ~keep `<div>` and `<>` start a JSX element.
+        return iswspace(lexer->lookahead) || lexer->lookahead == '=' || lexer->lookahead == '*' ||
+               lexer->lookahead == '$' || lexer->lookahead == '|' || lexer->lookahead == '+';
+    case '!':
+        advance(lexer);
+        return lexer->lookahead == '=';
+    case '.':
+        advance(lexer);
+        // ~keep `...spread` starts an element.
+        return lexer->lookahead != '.';
+    case 'a':
+        // ~keep `and` continues a recursive definition.
+        return scan_word(lexer, "and");
+    case 'e':
+        return scan_word(lexer, "else");
+    default:
         return false;
-    advance(lexer);
-    if (lexer->lookahead != 'n')
-        return false;
-    advance(lexer);
-    // ~keep `and` continues a recursive definition; leave its final character
-    // unconsumed.
-    return lexer->lookahead == 'd';
+    }
 }
 
 // ~keep EOF supplies one final statement-delimiting newline. Physical newlines
@@ -300,12 +344,13 @@ static bool scan_newline(ScannerState *state, TSLexer *lexer, const bool *valid_
     lexer->result_symbol = NEWLINE;
     lexer->advance(lexer, true);
     lexer->mark_end(lexer);
-    bool has_comment = scan_whitespace_and_comments(lexer);
+    bool slash = false;
+    bool has_comment = scan_whitespace_and_comments(lexer, &slash);
     if (has_comment && valid_symbols[NEWLINE_AND_COMMENT]) {
         lexer->result_symbol = NEWLINE_AND_COMMENT;
         lexer->mark_end(lexer);
     }
-    if (!newline_continues_statement(lexer))
+    if (!slash && !newline_continues_statement(lexer))
         return true;
     if (has_comment && valid_symbols[COMMENT]) {
         lexer->result_symbol = COMMENT;

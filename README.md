@@ -16,6 +16,20 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- Reason ends statements with `;`. A missing one is tolerated at a line break, except before a line that can only
+  continue an expression (an infix operator, `|`, `:`, `}`, `and`, `else` and the like).
+- Objects and classes (`class`, `pri`, `pub`, `new`, object bodies) are not parsed. They are rare in Reason, and
+  `{…}` would need a fourth reading beside blocks, records and JS objects.
+- Preprocessor lines such as cppo's `#if` are not Reason.
+- Only the common custom infix operators are recognized (`>>=`, `>>|`, `<*>`, `<$>`, `<|`, `>=>`, `|?`, `|!`, `/+`,
+  `@…` and the built-in ones): `<`, `>`, `|` and `=` also delimit JSX, types, patterns and bindings.
+- Old syntax from before Reason 3.6 is not parsed: inline records without parentheses (`A {a: int}`), curried
+  `let f(x) = …` sugar and `lazy {…}`.
+- Or-patterns in `let` bindings (``let `A(x) | `B(x) = y``), bigarray `a.{i}` access, `constraint` clauses and
+  `.` on the second and later arguments of an uncurried call are not parsed.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:
