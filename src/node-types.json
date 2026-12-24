@@ -196,6 +196,10 @@
         "named": true
       },
       {
+        "type": "fun_expression",
+        "named": true
+      },
+      {
         "type": "function",
         "named": true
       },
@@ -237,6 +241,10 @@
       },
       {
         "type": "polyvar",
+        "named": true
+      },
+      {
+        "type": "quoted_string",
         "named": true
       },
       {
@@ -414,6 +422,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "record_pattern",
           "named": true
         },
@@ -494,6 +506,10 @@
         },
         {
           "type": "polyvar_type_pattern",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
           "named": true
         },
         {
@@ -690,6 +706,10 @@
           "named": true
         },
         {
+          "type": "decorator",
+          "named": true
+        },
+        {
           "type": "statement",
           "named": true
         }
@@ -859,6 +879,10 @@
       "required": true,
       "types": [
         {
+          "type": "record",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
@@ -972,6 +996,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "record_pattern",
           "named": true
         },
@@ -1050,6 +1078,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
@@ -1070,6 +1102,10 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "decorator",
           "named": true
         },
         {
@@ -1202,6 +1238,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "record_pattern",
           "named": true
         },
@@ -1235,6 +1275,46 @@
         },
         {
           "type": "variant_pattern",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "fun_expression",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      },
+      "parameter": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "formal_parameters",
+            "named": true
+          },
+          {
+            "type": "value_identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "switch_match",
           "named": true
         }
       ]
@@ -1694,6 +1774,10 @@
           "named": true
         },
         {
+          "type": "decorator",
+          "named": true
+        },
+        {
           "type": "spread_element",
           "named": true
         },
@@ -2022,6 +2106,10 @@
         },
         {
           "type": "polyvar_type_pattern",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
           "named": true
         },
         {
@@ -2483,6 +2571,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "record_pattern",
           "named": true
         },
@@ -2767,6 +2859,29 @@
     }
   },
   {
+    "type": "quoted_string",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "raw_gql",
+          "named": true
+        },
+        {
+          "type": "raw_js",
+          "named": true
+        },
+        {
+          "type": "string_fragment",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "raw_gql",
     "named": true,
     "fields": {},
@@ -2895,6 +3010,10 @@
           "named": true
         },
         {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
           "type": "record_pattern",
           "named": true
         },
@@ -3001,6 +3120,10 @@
       "types": [
         {
           "type": "comment",
+          "named": true
+        },
+        {
+          "type": "decorator",
           "named": true
         },
         {
@@ -3145,7 +3268,15 @@
           "named": true
         },
         {
+          "type": "decorator",
+          "named": true
+        },
+        {
           "type": "exception",
+          "named": true
+        },
+        {
+          "type": "expression",
           "named": true
         },
         {
@@ -3166,6 +3297,10 @@
         },
         {
           "type": "polyvar_type_pattern",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
           "named": true
         },
         {
@@ -3388,6 +3523,10 @@
         },
         {
           "type": "polyvar_type_pattern",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
           "named": true
         },
         {
@@ -3838,6 +3977,10 @@
     "named": false
   },
   {
+    "type": "%%",
+    "named": false
+  },
+  {
     "type": "&&",
     "named": false
   },
@@ -3974,6 +4117,14 @@
     "named": false
   },
   {
+    "type": "[%",
+    "named": false
+  },
+  {
+    "type": "[%%",
+    "named": false
+  },
+  {
     "type": "[<",
     "named": false
   },
@@ -4076,6 +4227,10 @@
   },
   {
     "type": "for",
+    "named": false
+  },
+  {
+    "type": "fun",
     "named": false
   },
   {

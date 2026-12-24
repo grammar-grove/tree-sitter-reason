@@ -12,13 +12,21 @@ enum TokenType {
     TEMPLATE_CHARS,
     L_PAREN,
     R_PAREN,
+    QUOTED_STRING_OPEN,
+    QUOTED_STRING_CONTENT,
+    QUOTED_STRING_CLOSE,
 };
+
+#define MAX_QUOTE_ID 16
 
 typedef struct ScannerState {
     int parens_nesting;
     bool in_quotes;
     bool in_backticks;
     bool eof_reported;
+    bool in_quoted;
+    uint8_t quote_id_length;
+    char quote_id[MAX_QUOTE_ID];
 } ScannerState;
 
 void *tree_sitter_reason_external_scanner_create() {
@@ -42,7 +50,10 @@ unsigned tree_sitter_reason_external_scanner_serialize(void *state, char *buffer
 
 void tree_sitter_reason_external_scanner_deserialize(void *state, const char *buffer,
                                                      unsigned n_bytes) {
-    memcpy(state, buffer, n_bytes);
+    // ~keep Zero bytes means a fresh state, not "keep the previous one".
+    memset(state, 0, sizeof(ScannerState));
+    if (n_bytes > 0)
+        memcpy(state, buffer, n_bytes);
 }
 
 static void advance(TSLexer *lexer) {
@@ -182,6 +193,77 @@ static bool scan_template_chars(ScannerState *state, TSLexer *lexer) {
     }
 }
 
+static bool is_quote_id_char(int32_t c) {
+    return c == '_' || (c >= 'a' && c <= 'z');
+}
+
+// ~keep `{id|…|id}` strings, and `{%ext id|…|id}` quoted extensions. `j`, `js`
+// and `json` are the BuckleScript strings, which have their own tokens because
+// they interpolate.
+static bool scan_quoted_open(ScannerState *state, TSLexer *lexer, const bool *valid_symbols) {
+    char id[MAX_QUOTE_ID];
+    uint8_t length = 0;
+    advance(lexer);
+    if (lexer->lookahead == '%') {
+        while (lexer->lookahead == '%')
+            advance(lexer);
+        while (is_quote_id_char(lexer->lookahead) || iswalnum(lexer->lookahead) || lexer->lookahead == '.')
+            advance(lexer);
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\t')
+            advance(lexer);
+    }
+    while (is_quote_id_char(lexer->lookahead) && length < MAX_QUOTE_ID) {
+        id[length++] = (char)lexer->lookahead;
+        advance(lexer);
+    }
+    if (lexer->lookahead != '|')
+        return false;
+    advance(lexer);
+    bool is_js = (length == 1 && memcmp(id, "j", 1) == 0) || (length == 2 && memcmp(id, "js", 2) == 0) ||
+                 (length == 4 && memcmp(id, "json", 4) == 0);
+    lexer->mark_end(lexer);
+    if (is_js && valid_symbols[JS_STRING_OPEN]) {
+        state->in_backticks = true;
+        lexer->result_symbol = JS_STRING_OPEN;
+        return true;
+    }
+    if (!valid_symbols[QUOTED_STRING_OPEN])
+        return false;
+    state->in_quoted = true;
+    state->quote_id_length = length;
+    memcpy(state->quote_id, id, length);
+    lexer->result_symbol = QUOTED_STRING_OPEN;
+    return true;
+}
+
+static bool scan_quoted_body(ScannerState *state, TSLexer *lexer) {
+    lexer->result_symbol = QUOTED_STRING_CONTENT;
+    for (bool has_content = false;; has_content = true) {
+        lexer->mark_end(lexer);
+        if (lexer->eof(lexer))
+            return false;
+        if (lexer->lookahead != '|') {
+            advance(lexer);
+            continue;
+        }
+        advance(lexer);
+        uint8_t matched = 0;
+        while (matched < state->quote_id_length && lexer->lookahead == state->quote_id[matched]) {
+            advance(lexer);
+            ++matched;
+        }
+        if (matched == state->quote_id_length && lexer->lookahead == '}') {
+            if (!has_content) {
+                advance(lexer);
+                lexer->mark_end(lexer);
+                lexer->result_symbol = QUOTED_STRING_CLOSE;
+                state->in_quoted = false;
+            }
+            return true;
+        }
+    }
+}
+
 static bool newline_continues_statement(TSLexer *lexer) {
     if (lexer->lookahead == '-') {
         advance(lexer);
@@ -256,6 +338,8 @@ bool tree_sitter_reason_external_scanner_scan(void *payload, TSLexer *lexer,
     const bool in_string = state->in_quotes || state->in_backticks;
     if (valid_symbols[TEMPLATE_CHARS])
         return scan_template_chars(state, lexer);
+    if (state->in_quoted && (valid_symbols[QUOTED_STRING_CONTENT] || valid_symbols[QUOTED_STRING_CLOSE]))
+        return scan_quoted_body(state, lexer);
     if (valid_symbols[NEWLINE] && scan_newline(state, lexer, valid_symbols))
         return true;
     if (!in_string)
@@ -271,15 +355,8 @@ bool tree_sitter_reason_external_scanner_scan(void *payload, TSLexer *lexer,
     if (scan_delimiter(state, lexer, valid_symbols))
         return true;
     // ~keep Checked last because a failed match leaves characters consumed.
-    if (valid_symbols[JS_STRING_OPEN] && lexer->lookahead == '{') {
-        advance(lexer);
-        if (!scan_js_delimiter_tail(lexer, '|'))
-            return false;
-        state->in_backticks = true;
-        lexer->mark_end(lexer);
-        lexer->result_symbol = JS_STRING_OPEN;
-        return true;
-    }
+    if ((valid_symbols[JS_STRING_OPEN] || valid_symbols[QUOTED_STRING_OPEN]) && lexer->lookahead == '{')
+        return scan_quoted_open(state, lexer, valid_symbols);
     lexer->advance(lexer, iswspace(lexer->lookahead));
     return false;
 }

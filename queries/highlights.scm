@@ -87,7 +87,7 @@
 ] @annotation
 
 (extension_identifier) @keyword
-("%") @keyword
+["%" "%%" "[%" "[%%"] @keyword
 
 ; Misc
 ;-----
@@ -122,6 +122,7 @@
   "if"
   "else"
   "switch"
+  "fun"
   "when"
 ] @conditional
 
@@ -226,3 +227,5 @@
 ;----------
 
 (ERROR) @error
+
+(quoted_string) @string

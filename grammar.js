@@ -11,6 +11,9 @@ module.exports = grammar({
     $._template_chars,
     $._lparen,
     $._rparen,
+    $._quoted_string_open,
+    $._quoted_string_content,
+    $._quoted_string_close,
   ],
 
   extras: ($) => [$.comment, /[\s\uFEFF\u2060\u200B\u00A0]/],
@@ -42,7 +45,6 @@ module.exports = grammar({
     [$._jsx_attribute_value, $.pipe_expression],
     [$.function_type_parameters, $.function_type],
     [$.module_identifier_path, $.module_type_of],
-    [$.extension_expression, $.list],
   ],
 
   conflicts: ($) => [
@@ -88,9 +90,14 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: ($) => seq(repeat($._statement_delimeter), repeat($._statement)),
+    source_file: ($) => seq(repeat($._statement_delimeter), repeat($._statement), optional($.decorator)),
 
-    _statement: ($) => seq($.statement, repeat1($._statement_delimeter)),
+    _statement: ($) =>
+      choice(
+        seq($.statement, repeat1($._statement_delimeter)),
+        // A floating attribute needs `;`: accepting a newline here would split it from the item it decorates.
+        seq($.decorator, ";", repeat($._statement_delimeter)),
+      ),
 
     _statement_delimeter: ($) => choice(";", $._newline, alias($._newline_and_comment, $.comment)),
 
@@ -344,10 +351,12 @@ module.exports = grammar({
         $.number,
         $.string,
         $.template_string,
+        $.quoted_string,
         $.character,
         $.true,
         $.false,
         $.function,
+        $.fun_expression,
         $.unit,
         $.record,
         $.object,
@@ -382,6 +391,24 @@ module.exports = grammar({
           field("body", $.expression),
         ),
       ),
+
+    fun_expression: ($) =>
+      prec.right(
+        seq(
+          "fun",
+          choice(
+            repeat1(alias($._fun_match, $.switch_match)),
+            seq(
+              repeat1(field("parameter", choice($.value_identifier, $.formal_parameters))),
+              "=>",
+              field("body", $.expression),
+            ),
+          ),
+        ),
+      ),
+
+    // An expression body, not statements: a `fun` has no closing brace to end them.
+    _fun_match: ($) => prec.right(-1, seq("|", $._switch_pattern, "=>", $.expression)),
 
     record: ($) =>
       seq("{", choice($._record_single_field, $._record_single_pun_field, commaSep2t($._record_element)), "}"),
@@ -557,7 +584,8 @@ module.exports = grammar({
     _destructuring_pattern: ($) =>
       choice($.variant_pattern, $.polyvar_pattern, $.record_pattern, $.tuple_pattern, $.array_pattern, $.list_pattern),
 
-    _literal_pattern: ($) => choice($.string, $.template_string, $.character, $.number, $.true, $.false),
+    _literal_pattern: ($) =>
+      choice($.string, $.template_string, $.quoted_string, $.character, $.number, $.true, $.false),
 
     variant_pattern: ($) =>
       seq(
@@ -647,7 +675,7 @@ module.exports = grammar({
 
     decorator: ($) => seq("[@", $.decorator_identifier, optional($.decorator_arguments), "]"),
 
-    decorator_arguments: ($) => choice($.string, $.template_string, $.tuple, $.value_identifier),
+    decorator_arguments: ($) => choice($.string, $.template_string, $.tuple, $.value_identifier, $.record),
 
     subscript_expression: ($) =>
       prec.right("member", seq(field("object", $.primary_expression), "[", field("index", $.expression), "]")),
@@ -686,8 +714,9 @@ module.exports = grammar({
         ),
       ),
 
-    for_expression: ($) =>
-      seq("for", $.value_identifier, "in", $.expression, choice("to", "downto"), $.expression, $.block),
+    for_expression: ($) => seq("for", choice($._for_range, seq("(", $._for_range, ")")), $.block),
+
+    _for_range: ($) => seq($.value_identifier, "in", $.expression, choice("to", "downto"), $.expression),
 
     while_expression: ($) => seq("while", $.expression, $.block),
 
@@ -742,37 +771,69 @@ module.exports = grammar({
       ),
 
     extension_expression: ($) =>
-      prec(
+      prec.right(
         2,
-        seq(
-          "[",
-          repeat1("%"),
-          choice($._raw_js_extension, $._raw_gql_extension, $._simple_extension, $._regex_extension),
-          "]",
+        choice(
+          seq(
+            // One token, so `[%` never opens a list holding an unbracketed extension.
+            choice("[%", "[%%"),
+            choice($._raw_js_extension, $._raw_gql_extension, $._simple_extension, $._regex_extension),
+            "]",
+          ),
+          // The unbracketed BuckleScript forms: `%debugger`, `%raw("…")`, `%foo`.
+          seq(choice("%", "%%"), $._bare_extension),
         ),
       ),
+
+    _bare_extension: ($) =>
+      prec.right(
+        -1,
+        choice(
+          seq($._raw_js_identifier, "(", alias($._raw_js, $.expression_statement), ")"),
+          seq($._raw_gql_identifier, "(", alias($._raw_gql, $.expression_statement), ")"),
+          seq($.extension_identifier, optional(seq("(", optional($._extension_expression_payload), ")"))),
+        ),
+      ),
+
+    _raw_js_identifier: ($) => alias(token(choice("raw", "bs.raw")), $.extension_identifier),
+
+    _raw_gql_identifier: ($) => alias(token(choice("graphql", "bs.graphql")), $.extension_identifier),
 
     _simple_extension: ($) => seq($.extension_identifier, optional($._extension_expression_payload)),
 
     _regex_extension: ($) =>
-      seq(alias(token("re"), $.extension_identifier), alias($._regex_string, $.expression_statement)),
+      seq(alias(token(choice("re", "bs.re")), $.extension_identifier), alias($._regex_string, $.expression_statement)),
 
     _regex_string: ($) => $.string,
 
-    _raw_js_extension: ($) =>
-      seq(alias(token("raw"), $.extension_identifier), alias($._raw_js, $.expression_statement)),
+    _raw_js_extension: ($) => seq($._raw_js_identifier, alias($._raw_js, $.expression_statement)),
 
-    _raw_js: ($) => choice(alias($._raw_js_string, $.string), alias($._raw_js_template_string, $.template_string)),
+    _raw_js: ($) =>
+      choice(
+        alias($._raw_js_string, $.string),
+        alias($._raw_js_template_string, $.template_string),
+        alias($._raw_js_quoted_string, $.quoted_string),
+      ),
+
+    _raw_js_quoted_string: ($) =>
+      seq($._quoted_string_open, optional(alias($._quoted_string_content, $.raw_js)), $._quoted_string_close),
 
     _raw_js_string: ($) => alias($.string, $.raw_js),
 
     _raw_js_template_string: ($) =>
       seq($._js_string_open, alias(repeat($._template_string_content), $.raw_js), $._js_string_close),
 
-    _raw_gql_extension: ($) =>
-      seq(alias(token("graphql"), $.extension_identifier), alias($._raw_gql, $.expression_statement)),
+    _raw_gql_extension: ($) => seq($._raw_gql_identifier, alias($._raw_gql, $.expression_statement)),
 
-    _raw_gql: ($) => choice(alias($._raw_gql_template_string, $.template_string), alias($._raw_gql_string, $.string)),
+    _raw_gql: ($) =>
+      choice(
+        alias($._raw_gql_template_string, $.template_string),
+        alias($._raw_gql_string, $.string),
+        alias($._raw_gql_quoted_string, $.quoted_string),
+      ),
+
+    _raw_gql_quoted_string: ($) =>
+      seq($._quoted_string_open, optional(alias($._quoted_string_content, $.raw_gql)), $._quoted_string_close),
 
     _raw_gql_string: ($) => alias($.string, $.raw_gql),
 
@@ -918,6 +979,9 @@ module.exports = grammar({
 
     _js_string_open: ($) => token(choice("{j|", "{js|", "{json|")),
     _js_string_close: ($) => token(choice("|j}", "|js}", "|json}")),
+
+    quoted_string: ($) =>
+      seq($._quoted_string_open, optional(alias($._quoted_string_content, $.string_fragment)), $._quoted_string_close),
 
     template_string: ($) => seq($._js_string_open, repeat($._template_string_content), $._js_string_close),
 

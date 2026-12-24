@@ -131,3 +131,317 @@ type nonrec b = b;
   (type_declaration
     (type_identifier)
     (type_identifier)))
+
+===========================================
+Unbracketed extensions
+===========================================
+
+%debugger;
+%raw("window.x = 1");
+let r = %re("/[a-z]/g");
+let y = %foo;
+let z = %foo(1);
+module Styles = %makeStyles(());
+
+---
+
+(source_file
+  (expression_statement
+    (extension_expression
+      (extension_identifier)))
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (string
+          (raw_js
+            (string_fragment))))))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (string
+          (string_fragment)))))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (number))))
+  (module_declaration
+    (module_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (unit)))))
+
+===========================================
+Unbracketed module-level extensions
+===========================================
+
+%%raw("function () { return 42; }");
+%%private(let mult = (x, y) => x * y);
+%%private(
+  let x = "1"
+  let y = 1;
+);
+
+---
+
+(source_file
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (string
+          (raw_js
+            (string_fragment))))))
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (let_binding
+        (value_identifier)
+        (function
+          (formal_parameters
+            (parameter
+              (value_identifier))
+            (parameter
+              (value_identifier)))
+          (binary_expression
+            (value_identifier)
+            (value_identifier))))))
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (let_binding
+        (value_identifier)
+        (string
+          (string_fragment)))
+      (let_binding
+        (value_identifier)
+        (number)))))
+
+===========================================
+Plain quoted strings
+===========================================
+
+let a = {|plain "quoted" | text|};
+let b = {sql|select |} |sql};
+let c = {||};
+let f = {%M.foo bar| <hello>|bar};
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (quoted_string
+      (string_fragment)))
+  (let_binding
+    (value_identifier)
+    (quoted_string
+      (string_fragment)))
+  (let_binding
+    (value_identifier)
+    (quoted_string))
+  (let_binding
+    (value_identifier)
+    (quoted_string
+      (string_fragment))))
+
+===========================================
+Quoted strings in raw extensions
+===========================================
+
+[%bs.raw {|function(a) { return a }|}];
+let d = [%raw {|"just raw"|}];
+let e = [%graphql {| query { a } |}];
+%bs.raw({|x|});
+
+---
+
+(source_file
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (quoted_string
+          (raw_js)))))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (quoted_string
+          (raw_js)))))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (quoted_string
+          (raw_gql)))))
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (quoted_string
+          (raw_js))))))
+
+===========================================
+Try with a parenthesized call
+===========================================
+
+let t = try(f()) {
+  | Not_found => 0
+  };
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (try_expression
+      (parenthesized_expression
+        (call_expression
+          (value_identifier)
+          (arguments)))
+      (switch_match
+        (variant_pattern
+          (variant_identifier))
+        (expression_statement
+          (number))))))
+
+===========================================
+Fun with match cases
+===========================================
+
+let g = fun
+  | 0 => 1
+  | _ => 2;
+let j = List.map(fun | Some(x) => x + 1 | None => 0, xs);
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (switch_match
+        (number)
+        (number))
+      (switch_match
+        (value_identifier)
+        (number))))
+  (let_binding
+    (value_identifier)
+    (call_expression
+      (value_identifier_path
+        (module_identifier)
+        (value_identifier))
+      (arguments
+        (fun_expression
+          (switch_match
+            (variant_pattern
+              (variant_identifier)
+              (formal_parameters
+                (value_identifier)))
+            (binary_expression
+              (value_identifier)
+              (number)))
+          (switch_match
+            (variant_pattern
+              (variant_identifier))
+            (number)))
+        (value_identifier)))))
+
+===========================================
+Fun with parameters
+===========================================
+
+let h = fun (a, b) => a + b;
+let i = fun a => a;
+let k = fun x y => x;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (formal_parameters
+        (parameter
+          (value_identifier))
+        (parameter
+          (value_identifier)))
+      (binary_expression
+        (value_identifier)
+        (value_identifier))))
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (value_identifier)
+      (value_identifier)))
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (value_identifier)
+      (value_identifier)
+      (value_identifier))))
+
+===========================================
+Floating attributes
+===========================================
+
+[@warning "-27"];
+[@bs.config {jsx: 3}];
+let x = 1;
+
+---
+
+(source_file
+  (decorator
+    (decorator_identifier)
+    (decorator_arguments
+      (string
+        (string_fragment))))
+  (decorator
+    (decorator_identifier)
+    (decorator_arguments
+      (record
+        (record_field
+          (property_identifier)
+          (number)))))
+  (let_binding
+    (value_identifier)
+    (number)))
+
+===========================================
+Parenthesized for loop
+===========================================
+
+for (i in 0 to 10) {
+  Js.log(i);
+};
+
+---
+
+(source_file
+  (expression_statement
+    (for_expression
+      (value_identifier)
+      (number)
+      (number)
+      (block
+        (expression_statement
+          (call_expression
+            (value_identifier_path
+              (module_identifier)
+              (value_identifier))
+            (arguments
+              (value_identifier))))))))
