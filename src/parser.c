@@ -14,7 +14,7 @@
 #pragma GCC optimize ("O0", "jump-tables")
 #endif
 
-#define LANGUAGE_VERSION 14
+#define LANGUAGE_VERSION 15
 #define STATE_COUNT 2929
 #define LARGE_STATE_COUNT 448
 #define SYMBOL_COUNT 360
@@ -25,7 +25,7 @@
 #define MAX_ALIAS_SEQUENCE_LENGTH 11
 #define MAX_RESERVED_WORD_SET_SIZE 0
 #define PRODUCTION_ID_COUNT 62
-#define SUPERTYPE_COUNT 0
+#define SUPERTYPE_COUNT 6
 
 enum ts_symbol_identifiers {
   anon_sym_SEMI = 1,
@@ -5883,6 +5883,107 @@ static const TSStateId ts_primary_state_ids[STATE_COUNT] = {
   [2928] = 2928,
 };
 
+static const TSSymbol ts_supertype_symbols[SUPERTYPE_COUNT] = {
+  sym__type,
+  sym_declaration,
+  sym_expression,
+  sym_module_expression,
+  sym_primary_expression,
+  sym_statement,
+};
+
+static const TSMapSlice ts_supertype_map_slices[] = {
+  [sym__type] = {.index = 0, .length = 12},
+  [sym_declaration] = {.index = 12, .length = 5},
+  [sym_expression] = {.index = 17, .length = 14},
+  [sym_module_expression] = {.index = 31, .length = 6},
+  [sym_primary_expression] = {.index = 37, .length = 31},
+  [sym_statement] = {.index = 68, .length = 6},
+};
+
+static const TSSymbol ts_supertype_map_entries[] = {
+  [0] =
+    anon_sym_DOT_DOT,
+    sym_function_type,
+    sym_generic_type,
+    sym_module_pack_type,
+    sym_object_type,
+    sym_polyvar_type,
+    sym_record_type,
+    sym_tuple_type,
+    sym_type_identifier,
+    sym_type_identifier_path,
+    sym_unit_type,
+    sym_variant_type,
+  [12] =
+    sym_exception_declaration,
+    sym_external_declaration,
+    sym_let_binding,
+    sym_module_declaration,
+    sym_type_declaration,
+  [17] =
+    sym_assert_expression,
+    sym_await_expression,
+    sym_binary_expression,
+    sym_block,
+    sym_coercion_expression,
+    sym_for_expression,
+    sym_jsx_element,
+    sym_jsx_fragment,
+    sym_jsx_self_closing_element,
+    sym_mutation_expression,
+    sym_primary_expression,
+    sym_ternary_expression,
+    sym_unary_expression,
+    sym_while_expression,
+  [31] =
+    sym_functor_use,
+    sym_module_identifier,
+    sym_module_identifier_path,
+    sym_module_type_constraint,
+    sym_module_type_of,
+    sym_module_unpack,
+  [37] =
+    sym_array,
+    sym_call_expression,
+    sym_character,
+    sym_extension_expression,
+    sym_false,
+    sym_fun_expression,
+    sym_function,
+    sym_if_expression,
+    sym_js_member_expression,
+    sym_list,
+    sym_member_expression,
+    sym_module_pack_expression,
+    sym_number,
+    sym_object,
+    sym_parenthesized_expression,
+    sym_pipe_expression,
+    sym_polyvar,
+    sym_quoted_string,
+    sym_record,
+    sym_reference_access,
+    sym_string,
+    sym_subscript_expression,
+    sym_switch_expression,
+    sym_template_string,
+    sym_true,
+    sym_try_expression,
+    sym_tuple,
+    sym_unit,
+    sym_value_identifier,
+    sym_value_identifier_path,
+    sym_variant,
+  [68] =
+    sym__decorated_statement,
+    sym_declaration,
+    sym_decorator_statement,
+    sym_expression_statement,
+    sym_include_statement,
+    sym_open_statement,
+};
+
 static bool ts_lex(TSLexer *lexer, TSStateId state) {
   START_LEXER();
   eof = lexer->eof(lexer);
@@ -9461,7 +9562,7 @@ static bool ts_lex(TSLexer *lexer, TSStateId state) {
   }
 }
 
-static const TSLexMode ts_lex_modes[STATE_COUNT] = {
+static const TSLexerMode ts_lex_modes[STATE_COUNT] = {
   [0] = {.lex_state = 0, .external_lex_state = 1},
   [1] = {.lex_state = 199, .external_lex_state = 2},
   [2] = {.lex_state = 199, .external_lex_state = 3},
@@ -123760,6 +123861,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_reason(void) {
     .state_count = STATE_COUNT,
     .large_state_count = LARGE_STATE_COUNT,
     .production_id_count = PRODUCTION_ID_COUNT,
+    .supertype_count = SUPERTYPE_COUNT,
     .field_count = FIELD_COUNT,
     .max_alias_sequence_length = MAX_ALIAS_SEQUENCE_LENGTH,
     .parse_table = &ts_parse_table[0][0],
@@ -123770,6 +123872,9 @@ TS_PUBLIC const TSLanguage *tree_sitter_reason(void) {
     .field_names = ts_field_names,
     .field_map_slices = ts_field_map_slices,
     .field_map_entries = ts_field_map_entries,
+    .supertype_map_slices = ts_supertype_map_slices,
+    .supertype_map_entries = ts_supertype_map_entries,
+    .supertype_symbols = ts_supertype_symbols,
     .symbol_metadata = ts_symbol_metadata,
     .public_symbol_map = ts_symbol_map,
     .alias_map = ts_non_terminal_alias_map,
@@ -123786,6 +123891,13 @@ TS_PUBLIC const TSLanguage *tree_sitter_reason(void) {
       tree_sitter_reason_external_scanner_deserialize,
     },
     .primary_state_ids = ts_primary_state_ids,
+    .name = "reason",
+    .max_reserved_word_set_size = 0,
+    .metadata = {
+      .major_version = 1,
+      .minor_version = 3,
+      .patch_version = 1,
+    },
   };
   return &language;
 }
