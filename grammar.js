@@ -400,6 +400,7 @@ module.exports = grammar({
             repeat1(alias($._fun_match, $.switch_match)),
             seq(
               repeat1(field("parameter", choice($.value_identifier, $.formal_parameters))),
+              optional(field("return_type", alias($._return_type_annotation, $.type_annotation))),
               "=>",
               field("body", $.expression),
             ),

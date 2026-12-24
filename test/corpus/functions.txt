@@ -275,3 +275,38 @@ async () => body
     (function
       (formal_parameters)
       (value_identifier))))
+
+===================================================
+Fun with a return type
+===================================================
+
+let twice = fun (count): int => count * 2;
+let pair = fun left right: list(string) => [left, right];
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (formal_parameters
+        (parameter
+          (value_identifier)))
+      (type_annotation
+        (type_identifier))
+      (binary_expression
+        (value_identifier)
+        (number))))
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      (value_identifier)
+      (value_identifier)
+      (type_annotation
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (list
+        (value_identifier)
+        (value_identifier)))))
