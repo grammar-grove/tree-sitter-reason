@@ -560,6 +560,7 @@ Wildcard parameter with a return type
 
 let f = _ : int => 34;
 let g = (_: t) => 1;
+let h = _ : list('a) => [];
 
 ---
 
@@ -579,7 +580,17 @@ let g = (_: t) => 1;
           (value_identifier)
           (type_annotation
             (type_identifier))))
-      body: (number))))
+      body: (number)))
+  (let_binding
+    (value_identifier)
+    (function
+      parameter: (value_identifier)
+      return_type: (type_annotation
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      body: (list))))
 
 ================================================================================
 Delimiters left out

@@ -416,10 +416,18 @@ static bool scan_wildcard_parameter(TSLexer *lexer) {
         return false;
     advance(lexer);
     scan_whitespace(lexer, false);
-    if (!iswalpha(lexer->lookahead))
+    if (!iswalpha(lexer->lookahead) && lexer->lookahead != '\'')
         return false;
-    while (iswalnum(lexer->lookahead) || lexer->lookahead == '_' || lexer->lookahead == '.')
-        advance(lexer);
+    // ~keep a type name and its arguments, as in `option(M.t('a))`
+    for (int depth = 0; !lexer->eof(lexer); advance(lexer)) {
+        if (lexer->lookahead == '(')
+            ++depth;
+        else if (lexer->lookahead == ')' && depth > 0)
+            --depth;
+        else if (depth == 0 && !iswalnum(lexer->lookahead) && lexer->lookahead != '_' && lexer->lookahead != '.' &&
+                 lexer->lookahead != '\'')
+            break;
+    }
     scan_whitespace(lexer, false);
     if (lexer->lookahead != '=')
         return false;
