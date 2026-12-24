@@ -1,0 +1,997 @@
+================================================================================
+Class declaration
+================================================================================
+
+class point (start) = {
+  as self;
+  inherit (class base);
+  val mutable x = start;
+  pri log = () => ();
+  pub get = x;
+  constraint 'a = int;
+  initializer (self#log());
+  [@@@warning "-32"];
+};
+
+---
+
+(source_file
+  (class_declaration
+    name: (value_identifier)
+    parameters: (formal_parameters
+      (parameter
+        (value_identifier)))
+    body: (class_body
+      (self_binding
+        (value_identifier))
+      (class_inherit
+        (type_identifier))
+      (value_definition
+        name: (value_identifier)
+        value: (value_identifier))
+      (method_definition
+        name: (value_identifier)
+        body: (function
+          parameters: (formal_parameters)
+          body: (unit)))
+      (method_definition
+        name: (value_identifier)
+        body: (value_identifier))
+      (class_constraint
+        (type_identifier)
+        (type_identifier))
+      (class_initializer
+        (parenthesized_expression
+          (call_expression
+            function: (js_member_expression
+              object: (value_identifier)
+              property: (property_identifier))
+            arguments: (arguments))))
+      (decorator_statement
+        (decorator_identifier)
+        (decorator_arguments
+          (string
+            (string_fragment)))))))
+
+================================================================================
+Class types and objects
+================================================================================
+
+class type shape = {
+  pub area: unit => float;
+  val mutable name: string;
+};
+let o = {pub greet = "hi"; val x = 1};
+let p = new point(3);
+let q = {<x: 2>};
+
+---
+
+(source_file
+  (class_type_declaration
+    name: (value_identifier)
+    body: (class_type_body
+      (method_signature
+        name: (value_identifier)
+        (type_annotation
+          (function_type
+            (function_type_parameters
+              (unit_type))
+            (type_identifier))))
+      (method_signature
+        name: (value_identifier)
+        (type_annotation
+          (type_identifier)))))
+  (let_binding
+    (value_identifier)
+    (object_expression
+      (method_definition
+        name: (value_identifier)
+        body: (string
+          (string_fragment)))
+      (value_definition
+        name: (value_identifier)
+        value: (number))))
+  (let_binding
+    (value_identifier)
+    (call_expression
+      function: (new_expression
+        (value_identifier))
+      arguments: (arguments
+        (number))))
+  (let_binding
+    (value_identifier)
+    (object_update
+      (record_field
+        (property_identifier)
+        (number)))))
+
+================================================================================
+Lazy values and or-patterns
+================================================================================
+
+let lazy a = lazy(f(1));
+let A(y) | B(y) = value;
+if (ready) start();
+while (busy) wait();
+
+---
+
+(source_file
+  (let_binding
+    (lazy_pattern
+      (value_identifier))
+    (lazy_expression
+      (parenthesized_expression
+        (call_expression
+          function: (value_identifier)
+          arguments: (arguments
+            (number))))))
+  (let_binding
+    (variant_pattern
+      (variant_identifier)
+      (formal_parameters
+        (value_identifier)))
+    (variant_pattern
+      (variant_identifier)
+      (formal_parameters
+        (value_identifier)))
+    (value_identifier))
+  (expression_statement
+    (if_expression
+      (parenthesized_expression
+        (value_identifier))
+      (call_expression
+        function: (value_identifier)
+        arguments: (arguments))))
+  (expression_statement
+    (while_expression
+      (parenthesized_expression
+        (value_identifier))
+      (call_expression
+        function: (value_identifier)
+        arguments: (arguments)))))
+
+================================================================================
+Uncurried arguments and bigarray access
+================================================================================
+
+send(. first, . second);
+grid.{1, 2} = 0;
+
+---
+
+(source_file
+  (expression_statement
+    (call_expression
+      function: (value_identifier)
+      arguments: (arguments
+        (uncurry)
+        (value_identifier)
+        (uncurry)
+        (value_identifier))))
+  (expression_statement
+    (mutation_expression
+      (subscript_expression
+        object: (value_identifier)
+        index: (number)
+        index: (number))
+      (number))))
+
+================================================================================
+Constructors with records, blocks and objects
+================================================================================
+
+let a = Point{x: 1, y: 2};
+let b = Wrap{. "k": 1};
+type shape = Rect{w: int, h: int} | Unit([]);
+type t = M.t = | A | B;
+type u = V.t = private {x: int};
+type M.t += C;
+type c('a) = list('a) constraint 'a = int;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (variant
+      (variant_identifier)
+      (record
+        (record_field
+          (property_identifier)
+          (number))
+        (record_field
+          (property_identifier)
+          (number)))))
+  (let_binding
+    (value_identifier)
+    (variant
+      (variant_identifier)
+      (object
+        (field
+          (property_identifier
+            (string_fragment))
+          (number)))))
+  (type_declaration
+    (type_identifier)
+    (variant_type
+      (variant_declaration
+        (variant_identifier)
+        (record_type
+          (record_type_field
+            (property_identifier)
+            (type_annotation
+              (type_identifier)))
+          (record_type_field
+            (property_identifier)
+            (type_annotation
+              (type_identifier)))))
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (variant_type
+            (variant_declaration
+              (variant_identifier)))))))
+  (type_declaration
+    (type_identifier)
+    (type_identifier_path
+      (module_identifier)
+      (type_identifier))
+    (variant_type
+      (variant_declaration
+        (variant_identifier))
+      (variant_declaration
+        (variant_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_identifier_path
+      (module_identifier)
+      (type_identifier))
+    (record_type
+      (record_type_field
+        (property_identifier)
+        (type_annotation
+          (type_identifier)))))
+  (type_declaration
+    (type_identifier_path
+      (module_identifier)
+      (type_identifier))
+    (variant_type
+      (variant_declaration
+        (variant_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_parameters
+      (type_identifier))
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (type_constraint
+      (type_identifier)
+      (type_identifier))))
+
+================================================================================
+Object types and class types in annotations
+================================================================================
+
+let draw = (s: #shape, o: {. name: string}) => s;
+type k = [< `A(int) & (float) | `B > `A];
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (function
+      parameters: (formal_parameters
+        (parameter
+          (value_identifier)
+          (type_annotation
+            (class_identifier_type
+              (type_identifier))))
+        (parameter
+          (value_identifier)
+          (type_annotation
+            (object_type
+              (field
+                (property_identifier)
+                (type_identifier))))))
+      body: (value_identifier)))
+  (type_declaration
+    (type_identifier)
+    (polyvar_type
+      (polyvar_declaration
+        (polyvar_identifier)
+        (polyvar_parameters
+          (type_identifier))
+        (polyvar_parameters
+          (type_identifier)))
+      (polyvar_declaration
+        (polyvar_identifier))
+      (polyvar_identifier))))
+
+================================================================================
+Module sugar
+================================================================================
+
+module Make(X: Ordered) = {let y = X.compare;}
+and Other: Sig = Impl;
+module F = fun (M: S) => M;
+module G = F {type t = int;} {type u = t;};
+module H = ({type t;}: S);
+module I = (A: S) => ({type u;}: T);
+include (Impl: Sig);
+module type T = (t with type t = a) => b;
+
+---
+
+(source_file
+  (module_declaration
+    name: (module_identifier)
+    parameters: (functor_parameters
+      (functor_parameter
+        (module_identifier)
+        (module_type_annotation
+          (module_identifier))))
+    definition: (block
+      (let_binding
+        (value_identifier)
+        (value_identifier_path
+          (module_identifier)
+          (value_identifier))))
+    (module_declaration
+      name: (module_identifier)
+      signature: (module_identifier)
+      definition: (module_identifier)))
+  (module_declaration
+    name: (module_identifier)
+    definition: (functor
+      parameters: (functor_parameters
+        (functor_parameter
+          (module_identifier)
+          (module_type_annotation
+            (module_identifier))))
+      body: (module_identifier)))
+  (module_declaration
+    name: (module_identifier)
+    definition: (functor_use
+      (module_identifier)
+      (block
+        (type_declaration
+          (type_identifier)
+          (type_identifier)))
+      (block
+        (type_declaration
+          (type_identifier)
+          (type_identifier)))))
+  (module_declaration
+    name: (module_identifier)
+    definition: (block
+      (type_declaration
+        (type_identifier)))
+    (module_type_annotation
+      (module_identifier)))
+  (module_declaration
+    name: (module_identifier)
+    definition: (functor
+      parameters: (functor_parameters
+        (functor_parameter
+          (module_identifier)
+          (module_type_annotation
+            (module_identifier))))
+      body: (block
+        (type_declaration
+          (type_identifier)))
+      (module_type_annotation
+        (module_identifier))))
+  (include_statement
+    (module_identifier)
+    (module_type_annotation
+      (module_identifier)))
+  (module_declaration
+    name: (module_identifier)
+    definition: (functor
+      parameters: (functor_parameters
+        (functor_parameter
+          (module_type_with
+            (type_identifier)
+            (type_identifier)
+            (type_identifier))))
+      body: (type_identifier))))
+
+================================================================================
+Custom and escaped operators
+================================================================================
+
+a <$> b >>| c;
+let (^^) = f;
+x ^^ y;
+r^^;
+1 \+ 2 \!== 3;
+
+---
+
+(source_file
+  (expression_statement
+    (binary_expression
+      left: (binary_expression
+        left: (value_identifier)
+        right: (value_identifier))
+      right: (value_identifier)))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (expression_statement
+    (binary_expression
+      left: (value_identifier)
+      right: (value_identifier)))
+  (expression_statement
+    (reference_access
+      (value_identifier)))
+  (expression_statement
+    (binary_expression
+      left: (binary_expression
+        left: (number)
+        right: (number))
+      right: (number))))
+
+================================================================================
+Labelled arguments
+================================================================================
+
+f(~M.a, ~(b: int), ~(c :> t), ~d: int);
+type g = ~a: bool=? => int;
+
+---
+
+(source_file
+  (expression_statement
+    (call_expression
+      function: (value_identifier)
+      arguments: (arguments
+        (labeled_argument
+          label: (value_identifier_path
+            (module_identifier)
+            (value_identifier)))
+        (labeled_argument
+          label: (value_identifier)
+          (type_annotation
+            (type_identifier)))
+        (labeled_argument
+          label: (value_identifier)
+          (type_annotation
+            (type_identifier)))
+        (labeled_argument
+          label: (value_identifier)
+          type: (type_annotation
+            (type_identifier))))))
+  (type_declaration
+    (type_identifier)
+    (function_type
+      (function_type_parameters
+        (parameter
+          (labeled_parameter
+            (value_identifier)
+            (type_annotation
+              (type_identifier)))))
+      (type_identifier))))
+
+================================================================================
+Braced direct argument
+================================================================================
+
+run {name: "x"};
+M.(open N; value);
+
+---
+
+(source_file
+  (expression_statement
+    (call_expression
+      function: (value_identifier)
+      arguments: (record
+        (record_field
+          (property_identifier)
+          (string
+            (string_fragment))))))
+  (expression_statement
+    (local_open_expression
+      (module_identifier)
+      (block
+        (open_statement
+          (module_identifier))
+        (expression_statement
+          (value_identifier))))))
+
+================================================================================
+Attributes before variant cases and in types
+================================================================================
+
+type attr +=
+  [@one] | Str
+  [@two] | Num;
+type r = {. [@k] key: [@v] Js.t(int)};
+module Foo =
+  [@attr]
+  {type t;};
+
+---
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (decorator
+      (decorator_identifier))
+    (variant_type
+      (variant_declaration
+        (variant_identifier)
+        (decorator
+          (decorator_identifier)))
+      (variant_declaration
+        (variant_identifier))))
+  (type_declaration
+    (type_identifier)
+    (object_type
+      (field
+        (decorator
+          (decorator_identifier))
+        (property_identifier)
+        (decorator
+          (decorator_identifier))
+        (generic_type
+          (type_identifier_path
+            (module_identifier)
+            (type_identifier))
+          (type_arguments
+            (type_identifier))))))
+  (module_declaration
+    name: (module_identifier)
+    (decorator
+      (decorator_identifier))
+    definition: (block
+      (type_declaration
+        (type_identifier)))))
+
+================================================================================
+Wildcard parameter with a return type
+================================================================================
+
+let f = _ : int => 34;
+let g = (_: t) => 1;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (function
+      parameter: (value_identifier)
+      return_type: (type_annotation
+        (type_identifier))
+      body: (number)))
+  (let_binding
+    (value_identifier)
+    (function
+      parameters: (formal_parameters
+        (parameter
+          (value_identifier)
+          (type_annotation
+            (type_identifier))))
+      body: (number))))
+
+================================================================================
+Delimiters left out
+================================================================================
+
+let a = 1  
+let b = 2
+module M: {let x: int let y: int} = N;
+switch (a) {
+| _ => ()
+}
+
+type t = int;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (number))
+  (let_binding
+    (value_identifier)
+    (number))
+  (module_declaration
+    name: (module_identifier)
+    signature: (block
+      (let_binding
+        (value_identifier)
+        (type_annotation
+          (type_identifier)))
+      (let_binding
+        (value_identifier)
+        (type_annotation
+          (type_identifier))))
+    definition: (module_identifier))
+  (expression_statement
+    (switch_expression
+      (parenthesized_expression
+        (value_identifier))
+      (switch_match
+        (value_identifier)
+        (expression_statement
+          (unit)))))
+  (type_declaration
+    (type_identifier)
+    (type_identifier)))
+
+================================================================================
+Signature substitution and refutation
+================================================================================
+
+module type S = U with module type x := y;
+let n = switch (v) { | _ => . };
+let (let.opt) = f;
+let (let*) = f;
+
+---
+
+(source_file
+  (module_declaration
+    name: (module_identifier)
+    definition: (module_type_with
+      (module_identifier)
+      (type_identifier)
+      (type_identifier)))
+  (let_binding
+    (value_identifier)
+    (switch_expression
+      (parenthesized_expression
+        (value_identifier))
+      (switch_match
+        (value_identifier)
+        (refutation))))
+  (let_binding
+    (value_identifier)
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (value_identifier)))
+
+================================================================================
+Raw JavaScript function payload
+================================================================================
+
+[%bs.raw x => x];
+[%extend open M];
+for%ext (i in 0 to 1) { () };
+
+---
+
+(source_file
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (expression_statement
+        (function
+          parameter: (value_identifier)
+          body: (value_identifier)))))
+  (expression_statement
+    (extension_expression
+      (extension_identifier)
+      (open_statement
+        (module_identifier))))
+  (expression_statement
+    (for_expression
+      (extension_identifier)
+      (value_identifier)
+      (number)
+      (number)
+      (block
+        (expression_statement
+          (unit))))))
+
+================================================================================
+Variant declarations across lines and re-exports
+================================================================================
+
+type t =
+  | A
+    (int)
+  | [](int);
+type u = M.u = ..;
+type v = M.v = pri A | B;
+type w('a) = X.w<> constraint 'a = int;
+
+---
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (variant_type
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (type_identifier)))
+      (variant_declaration
+        (variant_identifier)
+        (variant_parameters
+          (type_identifier)))))
+  (type_declaration
+    (type_identifier)
+    (type_identifier_path
+      (module_identifier)
+      (type_identifier))
+    (type_identifier))
+  (type_declaration
+    (type_identifier)
+    (type_identifier_path
+      (module_identifier)
+      (type_identifier))
+    (variant_type
+      (variant_declaration
+        (variant_identifier))
+      (variant_declaration
+        (variant_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_parameters
+      (type_identifier))
+    (generic_type
+      (type_identifier_path
+        (module_identifier)
+        (type_identifier))
+      (type_arguments))
+    (type_constraint
+      (type_identifier)
+      (type_identifier))))
+
+================================================================================
+JSX functor names and child expressions
+================================================================================
+
+<M(X, Y) />;
+<div> Some(x) </div>;
+<div> a->b </div>;
+<div> M.[x] </div>;
+<div title=<span /> />;
+
+---
+
+(source_file
+  (expression_statement
+    (jsx_self_closing_element
+      name: (jsx_identifier)
+      (arguments
+        (module_identifier)
+        (module_identifier))))
+  (expression_statement
+    (jsx_element
+      open_tag: (jsx_opening_element
+        name: (jsx_identifier))
+      (variant
+        (variant_identifier)
+        (arguments
+          (value_identifier)))
+      close_tag: (jsx_closing_element
+        name: (jsx_identifier))))
+  (expression_statement
+    (jsx_element
+      open_tag: (jsx_opening_element
+        name: (jsx_identifier))
+      (pipe_expression
+        (value_identifier)
+        (value_identifier))
+      close_tag: (jsx_closing_element
+        name: (jsx_identifier))))
+  (expression_statement
+    (jsx_element
+      open_tag: (jsx_opening_element
+        name: (jsx_identifier))
+      (local_open_expression
+        (module_identifier)
+        (list
+          (value_identifier)))
+      close_tag: (jsx_closing_element
+        name: (jsx_identifier))))
+  (expression_statement
+    (jsx_self_closing_element
+      name: (jsx_identifier)
+      attribute: (jsx_attribute
+        (property_identifier)
+        (jsx_self_closing_element
+          name: (jsx_identifier))))))
+
+================================================================================
+Coercion annotation, local open forms and trailing commas
+================================================================================
+
+let x : t :> u = y;
+let r = M.{};
+let v = (a, b,);
+let open M;
+let w = external_value;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (type_annotation
+      (type_identifier))
+    (type_annotation
+      (type_identifier))
+    (value_identifier))
+  (let_binding
+    (value_identifier)
+    (local_open_expression
+      (module_identifier)
+      (block)))
+  (let_binding
+    (value_identifier)
+    (tuple
+      (value_identifier)
+      (value_identifier)))
+  (open_statement
+    (module_identifier))
+  (let_binding
+    (value_identifier)
+    (value_identifier)))
+
+================================================================================
+Unicode and raw identifiers, number suffixes
+================================================================================
+
+let naïve = 1;
+let \#type = 2;
+let n = 3L + 0x1fg;
+let c = '\o101';
+external%ext f: int => int = "f";
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (number))
+  (let_binding
+    (value_identifier)
+    (number))
+  (let_binding
+    (value_identifier)
+    (binary_expression
+      left: (number)
+      right: (number)))
+  (let_binding
+    (value_identifier)
+    (character
+      (escape_sequence)))
+  (external_declaration
+    (extension_identifier)
+    (value_identifier)
+    (type_annotation
+      (function_type
+        (function_type_parameters
+          (type_identifier))
+        (type_identifier)))
+    (string
+      (string_fragment))))
+
+================================================================================
+Tagged template closes with its own tag
+================================================================================
+
+let a = {j|x {json|y|json} |j};
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (template_string)))
+
+================================================================================
+fun with a braced body
+================================================================================
+
+let f = fun (a) {a + 1};
+let g = if (c) x else y;
+let h(a, b)
+  = a;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      parameter: (formal_parameters
+        (parameter
+          (value_identifier)))
+      body: (block
+        (expression_statement
+          (binary_expression
+            left: (value_identifier)
+            right: (number))))))
+  (let_binding
+    (value_identifier)
+    (if_expression
+      (parenthesized_expression
+        (value_identifier))
+      (value_identifier)
+      (else_clause
+        (value_identifier))))
+  (let_binding
+    (value_identifier)
+    (formal_parameters
+      (parameter
+        (value_identifier))
+      (parameter
+        (value_identifier)))
+    (value_identifier)))
+
+================================================================================
+Decorators on expressions and patterns
+================================================================================
+
+let f = (~lbl as [@a] ([@b] lbl)) => lbl;
+let [@c](S(str)) = [@c](S("s"));
+let k = fun ([@c] X(h) | [@c] Y(h)) => h;
+foo^^bar;
+
+---
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (function
+      parameters: (formal_parameters
+        (parameter
+          (labeled_parameter
+            (value_identifier)
+            (as_aliasing
+              (decorator
+                (decorator_identifier))
+              (decorator
+                (decorator_identifier))
+              (value_identifier)))))
+      body: (value_identifier)))
+  (let_binding
+    (decorator
+      (decorator_identifier))
+    (variant_pattern
+      (variant_identifier)
+      (formal_parameters
+        (value_identifier)))
+    (decorator
+      (decorator_identifier))
+    (parenthesized_expression
+      (variant
+        (variant_identifier)
+        (arguments
+          (string
+            (string_fragment))))))
+  (let_binding
+    (value_identifier)
+    (fun_expression
+      parameter: (formal_parameters
+        (parameter
+          (decorator
+            (decorator_identifier))
+          (variant_pattern
+            (variant_identifier)
+            (formal_parameters
+              (value_identifier)))
+          (decorator
+            (decorator_identifier))
+          (variant_pattern
+            (variant_identifier)
+            (formal_parameters
+              (value_identifier)))))
+      body: (value_identifier)))
+  (expression_statement
+    (binary_expression
+      left: (value_identifier)
+      right: (value_identifier))))

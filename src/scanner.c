@@ -15,6 +15,7 @@ enum TokenType {
     QUOTED_STRING_OPEN,
     QUOTED_STRING_CONTENT,
     QUOTED_STRING_CLOSE,
+    WILDCARD_PARAMETER,
 };
 
 #define MAX_QUOTE_ID 16
@@ -23,10 +24,12 @@ typedef struct ScannerState {
     int parens_nesting;
     bool in_quotes;
     bool in_backticks;
+    // ~keep Length of the open `{j|`, `{js|` or `{json|` tag: only the same tag closes it.
+    uint8_t js_tag_length;
     bool eof_reported;
     bool in_quoted;
     uint8_t quote_id_length;
-    char quote_id[MAX_QUOTE_ID];
+    int32_t quote_id[MAX_QUOTE_ID];
 } ScannerState;
 
 void *tree_sitter_reason_external_scanner_create() {
@@ -143,24 +146,16 @@ static bool is_identifier_start(char c) {
     return c == '_' || (c >= 'a' && c <= 'z');
 }
 
-// ~keep Consumes the rest of a delimiter after its first character: `j|`, `js|`
-// or `json|` when opening, the same names followed by `}` when closing. On a mismatch the matched
-// characters stay consumed, which is fine inside a string and is rewound by
-// tree-sitter when the scan fails.
-static bool scan_js_delimiter_tail(TSLexer *lexer, int32_t last) {
-    if (lexer->lookahead != 'j')
-        return false;
-    advance(lexer);
-    if (lexer->lookahead == 's') {
+// ~keep Consumes the rest of a closing delimiter after `|`: the opening tag (`j`, `js` or `json`)
+// and `}`. On a mismatch the matched characters stay consumed, which is fine inside a string.
+static bool scan_js_delimiter_tail(TSLexer *lexer, uint8_t length) {
+    static const char tag[] = "json";
+    for (uint8_t i = 0; i < length; ++i) {
+        if (lexer->lookahead != tag[i])
+            return false;
         advance(lexer);
-        if (lexer->lookahead == 'o') {
-            advance(lexer);
-            if (lexer->lookahead != 'n')
-                return false;
-            advance(lexer);
-        }
     }
-    if (lexer->lookahead != last)
+    if (lexer->lookahead != '}')
         return false;
     advance(lexer);
     return true;
@@ -173,7 +168,7 @@ static bool scan_template_chars(ScannerState *state, TSLexer *lexer) {
         switch (lexer->lookahead) {
         case '|':
             advance(lexer);
-            if (!scan_js_delimiter_tail(lexer, '}'))
+            if (!scan_js_delimiter_tail(lexer, state->js_tag_length))
                 break;
             if (!has_content) {
                 lexer->mark_end(lexer);
@@ -197,36 +192,40 @@ static bool scan_template_chars(ScannerState *state, TSLexer *lexer) {
 }
 
 static bool is_quote_id_char(int32_t c) {
-    return c == '_' || (c >= 'a' && c <= 'z');
+    // ~keep ASCII lowercase or a Latin-1 lowercase letter, as OCaml allows
+    return c == '_' || (c >= 'a' && c <= 'z') || (c >= 0xDF && c <= 0xFF && c != 0xF7);
 }
 
 // ~keep `{id|…|id}` strings, and `{%ext id|…|id}` quoted extensions. `j`, `js`
 // and `json` are the BuckleScript strings, which have their own tokens because
 // they interpolate.
 static bool scan_quoted_open(ScannerState *state, TSLexer *lexer, const bool *valid_symbols) {
-    char id[MAX_QUOTE_ID];
+    int32_t id[MAX_QUOTE_ID] = {0};
     uint8_t length = 0;
     advance(lexer);
     if (lexer->lookahead == '%') {
         while (lexer->lookahead == '%')
             advance(lexer);
-        while (is_quote_id_char(lexer->lookahead) || iswalnum(lexer->lookahead) || lexer->lookahead == '.')
+        // ~keep the extension name, which may hold Latin-1 letters
+        while (is_quote_id_char(lexer->lookahead) || iswalnum(lexer->lookahead) || lexer->lookahead == '.' ||
+               (lexer->lookahead >= 0xC0 && lexer->lookahead <= 0xFF))
             advance(lexer);
         while (lexer->lookahead == ' ' || lexer->lookahead == '\t')
             advance(lexer);
     }
     while (is_quote_id_char(lexer->lookahead) && length < MAX_QUOTE_ID) {
-        id[length++] = (char)lexer->lookahead;
+        id[length++] = lexer->lookahead;
         advance(lexer);
     }
     if (lexer->lookahead != '|')
         return false;
     advance(lexer);
-    bool is_js = (length == 1 && memcmp(id, "j", 1) == 0) || (length == 2 && memcmp(id, "js", 2) == 0) ||
-                 (length == 4 && memcmp(id, "json", 4) == 0);
+    bool is_js = (length == 1 && id[0] == 'j') || (length == 2 && id[0] == 'j' && id[1] == 's') ||
+                 (length == 4 && id[0] == 'j' && id[1] == 's' && id[2] == 'o' && id[3] == 'n');
     lexer->mark_end(lexer);
     if (is_js && valid_symbols[JS_STRING_OPEN]) {
         state->in_backticks = true;
+        state->js_tag_length = length;
         lexer->result_symbol = JS_STRING_OPEN;
         return true;
     }
@@ -234,7 +233,7 @@ static bool scan_quoted_open(ScannerState *state, TSLexer *lexer, const bool *va
         return false;
     state->in_quoted = true;
     state->quote_id_length = length;
-    memcpy(state->quote_id, id, length);
+    memcpy(state->quote_id, id, sizeof(id));
     lexer->result_symbol = QUOTED_STRING_OPEN;
     return true;
 }
@@ -277,6 +276,37 @@ static bool scan_word(TSLexer *lexer, const char *word) {
     return !iswalnum(lexer->lookahead) && lexer->lookahead != '_' && lexer->lookahead != '\'';
 }
 
+// ~keep Whether the attributes starting here, after a `[` already consumed, are followed by `|`:
+// they then belong to the next case of a variant.
+static bool attributes_precede_bar(TSLexer *lexer) {
+    for (;;) {
+        if (lexer->lookahead != '@')
+            return false;
+        for (int depth = 1; depth > 0;) {
+            advance(lexer);
+            if (lexer->eof(lexer))
+                return false;
+            if (lexer->lookahead == '"') {
+                do {
+                    advance(lexer);
+                    if (lexer->lookahead == '\\')
+                        advance(lexer);
+                } while (lexer->lookahead != '"' && !lexer->eof(lexer));
+            } else if (lexer->lookahead == '[') {
+                ++depth;
+            } else if (lexer->lookahead == ']') {
+                --depth;
+            }
+        }
+        advance(lexer);
+        while (iswspace(lexer->lookahead))
+            advance(lexer);
+        if (lexer->lookahead != '[')
+            return lexer->lookahead == '|';
+        advance(lexer);
+    }
+}
+
 // ~keep Reason ends statements with `;`, so a line that starts with something that can only follow an
 // expression continues it.
 static bool newline_continues_statement(TSLexer *lexer) {
@@ -296,6 +326,9 @@ static bool newline_continues_statement(TSLexer *lexer) {
     case ']':
     case ',':
         return true;
+    case '(':
+        // ~keep An indented `(` carries on a call: `f\n  (x)`. At column 0 it starts a statement.
+        return lexer->get_column(lexer) > 0;
     case '+':
         advance(lexer);
         // ~keep `+1` starts a statement; `++`, `+.` and `+ x` continue one.
@@ -324,6 +357,9 @@ static bool newline_continues_statement(TSLexer *lexer) {
         return scan_word(lexer, "and");
     case 'e':
         return scan_word(lexer, "else");
+    case '[':
+        advance(lexer);
+        return attributes_precede_bar(lexer);
     default:
         return false;
     }
@@ -338,6 +374,18 @@ static bool scan_newline(ScannerState *state, TSLexer *lexer, const bool *valid_
         lexer->result_symbol = NEWLINE;
         state->eof_reported = true;
         return true;
+    }
+    bool spaced = false;
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\r') {
+        lexer->advance(lexer, true);
+        spaced = true;
+    }
+    // ~keep `let` cannot continue a statement, so `;` may be left out before it on one line too. The
+    // token is empty: asked again at the same place, no space is left to skip, so it does not repeat.
+    if (spaced && lexer->lookahead == 'l') {
+        lexer->result_symbol = NEWLINE;
+        lexer->mark_end(lexer);
+        return scan_word(lexer, "let");
     }
     if (lexer->lookahead != '\n')
         return false;
@@ -357,6 +405,26 @@ static bool scan_newline(ScannerState *state, TSLexer *lexer, const bool *valid_
         return true;
     }
     return false;
+}
+
+// ~keep The `_` of `_ : int => 34`, told apart from any other `_` by the return type and `=>` after it.
+static bool scan_wildcard_parameter(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    scan_whitespace(lexer, false);
+    if (lexer->lookahead != ':')
+        return false;
+    advance(lexer);
+    scan_whitespace(lexer, false);
+    if (!iswalpha(lexer->lookahead))
+        return false;
+    while (iswalnum(lexer->lookahead) || lexer->lookahead == '_' || lexer->lookahead == '.')
+        advance(lexer);
+    scan_whitespace(lexer, false);
+    if (lexer->lookahead != '=')
+        return false;
+    advance(lexer);
+    return lexer->lookahead == '>';
 }
 
 static bool scan_delimiter(ScannerState *state, TSLexer *lexer, const bool *valid_symbols) {
@@ -385,7 +453,7 @@ bool tree_sitter_reason_external_scanner_scan(void *payload, TSLexer *lexer,
         return scan_template_chars(state, lexer);
     if (state->in_quoted && (valid_symbols[QUOTED_STRING_CONTENT] || valid_symbols[QUOTED_STRING_CLOSE]))
         return scan_quoted_body(state, lexer);
-    if (valid_symbols[NEWLINE] && scan_newline(state, lexer, valid_symbols))
+    if (valid_symbols[NEWLINE] && !in_string && scan_newline(state, lexer, valid_symbols))
         return true;
     if (!in_string)
         scan_whitespace(lexer, true);
@@ -399,6 +467,10 @@ bool tree_sitter_reason_external_scanner_scan(void *payload, TSLexer *lexer,
     }
     if (scan_delimiter(state, lexer, valid_symbols))
         return true;
+    if (valid_symbols[WILDCARD_PARAMETER] && !in_string && lexer->lookahead == '_') {
+        lexer->result_symbol = WILDCARD_PARAMETER;
+        return scan_wildcard_parameter(lexer);
+    }
     // ~keep Checked last because a failed match leaves characters consumed.
     if ((valid_symbols[JS_STRING_OPEN] || valid_symbols[QUOTED_STRING_OPEN]) && lexer->lookahead == '{')
         return scan_quoted_open(state, lexer, valid_symbols);

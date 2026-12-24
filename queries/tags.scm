@@ -5,6 +5,15 @@
 (module_declaration
   name: (module_identifier) @name) @definition.module
 
+(class_declaration
+  name: (value_identifier) @name) @definition.class
+
+(class_type_declaration
+  name: (value_identifier) @name) @definition.interface
+
+(method_definition
+  name: (value_identifier) @name) @definition.method
+
 (type_declaration
   .
   (type_identifier) @name) @definition.type

@@ -119,7 +119,18 @@
   "val"
   "pri"
   "nonrec"
+  "class"
+  "constraint"
+  "inherit"
+  "initializer"
+  "new"
+  "pub"
+  "virtual"
+  "lazy"
 ] @keyword
+
+(method_definition name: (value_identifier) @function.method)
+(method_signature name: (value_identifier) @function.method)
 
 [
   "if"
@@ -179,6 +190,8 @@
   "|."
   "@"
   "@@"
+  "^^"
+  "&"
   "mod"
   "land"
   "lor"
