@@ -521,6 +521,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_unpack_pattern",
           "named": true
         },
@@ -625,6 +629,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -1866,6 +1874,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_unpack_pattern",
           "named": true
         },
@@ -2023,6 +2035,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -2208,6 +2224,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -2428,6 +2448,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -2939,6 +2963,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
           {
             "type": "property_identifier",
             "named": true
@@ -3463,6 +3491,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_unpack_pattern",
           "named": true
         },
@@ -3579,6 +3611,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -3716,6 +3752,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_unpack_pattern",
           "named": true
         },
@@ -3820,6 +3860,33 @@
         },
         {
           "type": "tuple",
+          "named": true
+        },
+        {
+          "type": "unit",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "local_open_pattern",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "array_pattern",
+          "named": true
+        },
+        {
+          "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "module_identifier",
           "named": true
         },
         {
@@ -4665,6 +4732,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_unpack_pattern",
           "named": true
         },
@@ -5298,6 +5369,10 @@
           "named": true
         },
         {
+          "type": "local_open_pattern",
+          "named": true
+        },
+        {
           "type": "module_identifier",
           "named": true
         },
@@ -5459,6 +5534,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -5716,6 +5795,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {
@@ -5978,6 +6061,10 @@
         },
         {
           "type": "list_pattern",
+          "named": true
+        },
+        {
+          "type": "local_open_pattern",
           "named": true
         },
         {

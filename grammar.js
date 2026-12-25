@@ -51,6 +51,7 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$.statement, $._class_field],
+    [$.local_open_expression, $.local_open_pattern],
     [$._wildcard_function, $.coercion_expression],
     [$._wildcard_function, $.ternary_expression],
     [$._wildcard_function, $.binary_expression],
@@ -339,12 +340,16 @@ module.exports = grammar({
       ),
 
     class_body: ($) =>
-      seq(
-        "{",
-        repeat(seq(choice($.let_binding, $.open_statement), repeat1($._statement_delimeter))),
-        choice($._object_members, $._class_expression),
-        repeat($._statement_delimeter),
-        "}",
+      choice(
+        // `class c = {}` has no members.
+        seq("{", "}"),
+        seq(
+          "{",
+          repeat(seq(choice($.let_binding, $.open_statement), repeat1($._statement_delimeter))),
+          choice($._object_members, $._class_expression),
+          repeat($._statement_delimeter),
+          "}",
+        ),
       ),
 
     // `{as self; val x = 1; pub y = x}`
@@ -829,6 +834,7 @@ module.exports = grammar({
         $.lazy_pattern,
         $.variant_pattern,
         $.polyvar_pattern,
+        $.local_open_pattern,
       ),
 
     expression_statement: ($) => $.expression,
@@ -1257,7 +1263,11 @@ module.exports = grammar({
         $.list_pattern,
         $.module_unpack_pattern,
         $.lazy_pattern,
+        $.local_open_pattern,
       ),
+
+    // `M.[…]`, `M.[|…|]` and `M.()`; `M.{…}` is a record pattern.
+    local_open_pattern: ($) => seq($._module_path, choice($.list_pattern, $.array_pattern, $.unit)),
 
     _literal_pattern: ($) =>
       choice($.string, $.template_string, $.quoted_string, $.character, $.number, $.true, $.false),
@@ -1455,7 +1465,14 @@ module.exports = grammar({
         seq(
           field("object", $.primary_expression),
           choice("##", "#", "##."),
-          field("property", alias(choice($.value_identifier, $.value_identifier_path), $.property_identifier)),
+          // `obj##(name)` puts the property in parentheses.
+          field(
+            "property",
+            choice(
+              alias(choice($.value_identifier, $.value_identifier_path), $.property_identifier),
+              $.parenthesized_expression,
+            ),
+          ),
         ),
       ),
 

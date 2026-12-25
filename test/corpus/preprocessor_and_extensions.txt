@@ -129,3 +129,46 @@ never closed
 --------------------------------------------------------------------------------
 
 
+
+================================================================================
+Empty class bodies, parenthesized object properties and local open patterns
+================================================================================
+
+class empty = {};
+class unused(x) {};
+let res = obj##(name);
+let M.[head] = items;
+let M.N.() = make();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_declaration
+    (value_identifier)
+    (class_body))
+  (class_declaration
+    (value_identifier)
+    (formal_parameters
+      (parameter
+        (value_identifier)))
+    (class_body))
+  (let_binding
+    (value_identifier)
+    (js_member_expression
+      (value_identifier)
+      (parenthesized_expression
+        (value_identifier))))
+  (let_binding
+    (local_open_pattern
+      (module_identifier)
+      (list_pattern
+        (value_identifier)))
+    (value_identifier))
+  (let_binding
+    (local_open_pattern
+      (module_identifier)
+      (module_identifier)
+      (unit))
+    (call_expression
+      (value_identifier)
+      (arguments))))
