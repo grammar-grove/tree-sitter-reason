@@ -15,9 +15,10 @@ module.exports = grammar({
     $._quoted_string_content,
     $._quoted_string_close,
     $._wildcard_parameter,
+    $._unterminated_string,
   ],
 
-  extras: ($) => [$.comment, /[\s\uFEFF\u2060\u200B\u00A0]/],
+  extras: ($) => [$.comment, $.preprocessor_directive, /[\s\uFEFF\u2060\u200B\u00A0]/],
 
   supertypes: ($) => [$.statement, $.declaration, $.expression, $.primary_expression, $._type, $.module_expression],
 
@@ -248,6 +249,7 @@ module.exports = grammar({
         "include",
         choice(
           $.module_expression,
+          $.block,
           $.module_type_with,
           seq("(", $.module_expression, optional($.module_type_annotation), ")"),
         ),
@@ -1308,7 +1310,7 @@ module.exports = grammar({
         "}",
       ),
 
-    tuple_pattern: ($) => seq("(", commaSep2t(alias($._pattern, $.tuple_item_pattern)), ")"),
+    tuple_pattern: ($) => seq("(", commaSep2t(seq(repeat($.decorator), alias($._pattern, $.tuple_item_pattern))), ")"),
 
     array_pattern: ($) => seq("[|", optional(commaSep1t($._collection_element_pattern)), "|]"),
 
@@ -1407,6 +1409,9 @@ module.exports = grammar({
       ),
 
     await_expression: ($) => seq("await", $.expression),
+
+    // A cppo line. The keywords cannot name a method, so `obj#name` is unaffected.
+    preprocessor_directive: (_) => token(prec(1, /#[ \t]*(if|ifdef|ifndef|elif|else|endif)([ \t][^\n]*)?/)),
 
     decorator: ($) => seq("[@", $.decorator_identifier, optional($.decorator_arguments), "]"),
 
@@ -1601,6 +1606,8 @@ module.exports = grammar({
               $._raw_gql_extension,
               $._simple_extension,
               $._regex_extension,
+              // `[%sedlex.regexp? 'a' | 'b']`
+              seq($.extension_identifier, "?", $._pattern, optional(seq("when", $.expression))),
               // `[%x: t]` and `[%x: let a: t]`
               seq($.extension_identifier, ":", choice($._inline_type, $.declaration)),
             ),
@@ -1655,7 +1662,8 @@ module.exports = grammar({
     _raw_js_template_string: ($) =>
       seq($._js_string_open, alias(repeat($._template_string_content), $.raw_js), $._js_string_close),
 
-    _raw_gql_extension: ($) => seq($._raw_gql_identifier, alias($._raw_gql, $.expression_statement)),
+    // `module Query = [%graphql]` has no payload.
+    _raw_gql_extension: ($) => seq($._raw_gql_identifier, optional(alias($._raw_gql, $.expression_statement))),
 
     _raw_gql: ($) =>
       choice(

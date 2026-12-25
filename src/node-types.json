@@ -2155,6 +2155,18 @@
       "required": true,
       "types": [
         {
+          "type": "array_pattern",
+          "named": true
+        },
+        {
+          "type": "as_aliasing",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
           "type": "class_identifier_type",
           "named": true
         },
@@ -2167,11 +2179,19 @@
           "named": true
         },
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "extension_expression",
           "named": true
         },
         {
           "type": "extension_identifier",
+          "named": true
+        },
+        {
+          "type": "false",
           "named": true
         },
         {
@@ -2183,7 +2203,23 @@
           "named": true
         },
         {
+          "type": "lazy_pattern",
+          "named": true
+        },
+        {
+          "type": "list_pattern",
+          "named": true
+        },
+        {
           "type": "module_pack_type",
+          "named": true
+        },
+        {
+          "type": "module_unpack_pattern",
+          "named": true
+        },
+        {
+          "type": "number",
           "named": true
         },
         {
@@ -2191,7 +2227,27 @@
           "named": true
         },
         {
+          "type": "polyvar_pattern",
+          "named": true
+        },
+        {
           "type": "polyvar_type",
+          "named": true
+        },
+        {
+          "type": "polyvar_type_pattern",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
+          "named": true
+        },
+        {
+          "type": "range_pattern",
+          "named": true
+        },
+        {
+          "type": "record_pattern",
           "named": true
         },
         {
@@ -2199,7 +2255,27 @@
           "named": true
         },
         {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "template_string",
+          "named": true
+        },
+        {
+          "type": "true",
+          "named": true
+        },
+        {
+          "type": "tuple_pattern",
+          "named": true
+        },
+        {
           "type": "tuple_type",
+          "named": true
+        },
+        {
+          "type": "type_annotation",
           "named": true
         },
         {
@@ -2211,7 +2287,19 @@
           "named": true
         },
         {
+          "type": "unit",
+          "named": true
+        },
+        {
           "type": "unit_type",
+          "named": true
+        },
+        {
+          "type": "value_identifier",
+          "named": true
+        },
+        {
+          "type": "variant_pattern",
           "named": true
         }
       ]
@@ -2814,6 +2902,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "block",
+          "named": true
+        },
         {
           "type": "module_expression",
           "named": true
@@ -5960,6 +6052,10 @@
       "required": true,
       "types": [
         {
+          "type": "decorator",
+          "named": true
+        },
+        {
           "type": "tuple_item_pattern",
           "named": true
         }
@@ -6946,6 +7042,11 @@
   {
     "type": "open",
     "named": false
+  },
+  {
+    "type": "preprocessor_directive",
+    "named": true,
+    "extra": true
   },
   {
     "type": "pri",

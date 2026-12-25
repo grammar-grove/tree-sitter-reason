@@ -18,7 +18,9 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- Preprocessor lines such as cppo's `#if` are not Reason and give errors.
+- cppo's `#if`, `#elif`, `#else` and `#endif` lines are kept as `preprocessor_directive` nodes and every branch is
+  parsed. A file whose branches are only fragments of an expression gives errors, because the grammar does not run the
+  preprocessor.
 - Invalid input is not always rejected. Reason ends statements with `;`; a missing one is tolerated at a line break
   and before `let`.
 

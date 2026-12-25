@@ -1,0 +1,131 @@
+================================================================================
+Preprocessor lines between statements and switch cases
+================================================================================
+
+let f = () => {
+  g();
+#if X
+  h();
+#endif
+};
+let y = switch (x) {
+| A => 1
+#if X
+| B => 2
+#endif
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (function
+      (formal_parameters)
+      (block
+        (expression_statement
+          (call_expression
+            (value_identifier)
+            (arguments)))
+        (preprocessor_directive)
+        (expression_statement
+          (call_expression
+            (value_identifier)
+            (arguments)))
+        (preprocessor_directive))))
+  (let_binding
+    (value_identifier)
+    (switch_expression
+      (parenthesized_expression
+        (value_identifier))
+      (switch_match
+        (variant_pattern
+          (variant_identifier))
+        (expression_statement
+          (number)))
+      (preprocessor_directive)
+      (switch_match
+        (variant_pattern
+          (variant_identifier))
+        (expression_statement
+          (number)))
+      (preprocessor_directive))))
+
+================================================================================
+Including a block of items
+================================================================================
+
+[@native_only]
+include {
+  let a = 1;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decorated
+    (decorator
+      (decorator_identifier))
+    (include_statement
+      (block
+        (let_binding
+          (value_identifier)
+          (number))))))
+
+================================================================================
+Pattern payloads, bare graphql extensions and attributes in tuple patterns
+================================================================================
+
+let digit = [%sedlex.regexp? '0' .. '9'];
+let space = [%sedlex.regexp? Plus(' ' | '\t')];
+module Query = [%graphql];
+let (state, [@melange_only] setCount) = use(initial);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (range_pattern
+        (character)
+        (character))))
+  (let_binding
+    (value_identifier)
+    (extension_expression
+      (extension_identifier)
+      (variant_pattern
+        (variant_identifier)
+        (formal_parameters
+          (character)
+          (character
+            (escape_sequence))))))
+  (module_declaration
+    (module_identifier)
+    (extension_expression
+      (extension_identifier)))
+  (let_binding
+    (tuple_pattern
+      (tuple_item_pattern
+        (value_identifier))
+      (decorator
+        (decorator_identifier))
+      (tuple_item_pattern
+        (value_identifier)))
+    (call_expression
+      (value_identifier)
+      (arguments
+        (value_identifier)))))
+
+================================================================================
+Unterminated quoted string
+:error
+================================================================================
+
+let a = {|
+never closed
+
+--------------------------------------------------------------------------------
+
+

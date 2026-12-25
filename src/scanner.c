@@ -16,7 +16,16 @@ enum TokenType {
     QUOTED_STRING_CONTENT,
     QUOTED_STRING_CLOSE,
     WILDCARD_PARAMETER,
+    UNTERMINATED_STRING,
 };
+
+// ~keep Rejecting an unterminated string would rescan to the end of input from every later token,
+// which is quadratic. No rule accepts this token, so it is still a parse error.
+static bool scan_unterminated(TSLexer *lexer) {
+    lexer->mark_end(lexer);
+    lexer->result_symbol = UNTERMINATED_STRING;
+    return true;
+}
 
 #define MAX_QUOTE_ID 16
 
@@ -177,7 +186,10 @@ static bool scan_template_chars(ScannerState *state, TSLexer *lexer) {
             }
             return true;
         case '\0':
-            return false;
+            if (lexer->eof(lexer))
+                return scan_unterminated(lexer);
+            advance(lexer);
+            break;
         case '$':
             advance(lexer);
             if (lexer->lookahead == '{' || is_identifier_start(lexer->lookahead))
@@ -243,7 +255,7 @@ static bool scan_quoted_body(ScannerState *state, TSLexer *lexer) {
     for (bool has_content = false;; has_content = true) {
         lexer->mark_end(lexer);
         if (lexer->eof(lexer))
-            return false;
+            return scan_unterminated(lexer);
         if (lexer->lookahead != '|') {
             advance(lexer);
             continue;
@@ -365,6 +377,31 @@ static bool newline_continues_statement(TSLexer *lexer) {
     }
 }
 
+// ~keep A cppo line is an extra, like a comment: what follows it decides whether the statement goes on.
+// Consumed characters are only looked at, since the newline token already ended.
+static bool directives_precede_continuation(TSLexer *lexer) {
+    while (lexer->lookahead == '#') {
+        advance(lexer);
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\t')
+            advance(lexer);
+        char word[7] = {0};
+        for (unsigned length = 0; length < 6 && lexer->lookahead >= 'a' && lexer->lookahead <= 'z'; ++length) {
+            word[length] = (char)lexer->lookahead;
+            advance(lexer);
+        }
+        if (strcmp(word, "if") && strcmp(word, "ifdef") && strcmp(word, "ifndef") && strcmp(word, "elif") &&
+            strcmp(word, "else") && strcmp(word, "endif"))
+            return false;
+        while (lexer->lookahead != '\n' && !lexer->eof(lexer))
+            advance(lexer);
+        bool slash = false;
+        scan_whitespace_and_comments(lexer, &slash);
+        if (slash || newline_continues_statement(lexer))
+            return true;
+    }
+    return false;
+}
+
 // ~keep EOF supplies one final statement-delimiting newline. Physical newlines
 // can instead be formatting inside a statement. NEWLINE_AND_COMMENT preserves
 // both statement-boundary semantics and comment highlighting when they
@@ -398,7 +435,9 @@ static bool scan_newline(ScannerState *state, TSLexer *lexer, const bool *valid_
         lexer->result_symbol = NEWLINE_AND_COMMENT;
         lexer->mark_end(lexer);
     }
-    if (!slash && !newline_continues_statement(lexer))
+    bool continues = slash || (lexer->lookahead == '#' ? directives_precede_continuation(lexer)
+                                                       : newline_continues_statement(lexer));
+    if (!continues)
         return true;
     if (has_comment && valid_symbols[COMMENT]) {
         lexer->result_symbol = COMMENT;

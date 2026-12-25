@@ -1,4 +1,5 @@
 (comment) @comment
+(preprocessor_directive) @keyword.directive
 
 ; Identifiers
 ;------------
